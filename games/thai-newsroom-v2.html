@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ห้องข่าวเดือด (แบบแก้)</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+/* ============================================================
+   ห้องข่าวเดือด (แบบแก้) — โจทย์เดียวกัน + โหวตพาดหัวที่ชอบ
+   ธีม: โต๊ะกองบรรณาธิการ กระดาษหนังสือพิมพ์ หมึกดำ ตรายางแดง
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Pridi:wght@500;700&display=swap');
+body.news{
+  --paper:#F6F1E4; --newsink:#1E1B18; --stamp:#C8322B; --stamp-dark:#8E1F1A; --pencil:#3B5BA5;
+  --accent:var(--stamp); --accent-dark:var(--stamp-dark); --accent-soft:#F7D9D6; --accent-ink:var(--stamp-dark);
+}
+body.news .wrap{max-width:980px}
+.head-font{font-family:'Pridi', var(--font-head)}
+
+/* หัวหนังสือพิมพ์ */
+.masthead{text-align:center;padding:10px 0 12px;border-bottom:4px double var(--newsink);margin-bottom:14px}
+.masthead h1{font:700 48px/1.05 'Pridi', var(--font-head);margin:0;letter-spacing:.5px}
+.masthead .meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);border-top:1px solid var(--newsink);margin-top:8px;padding-top:4px;flex-wrap:wrap}
+body.playing .masthead h1{font-size:32px}
+
+/* การ์ดเหตุการณ์ */
+.event{background:var(--paper);border:2px solid var(--newsink);border-radius:4px;padding:16px 18px;box-shadow:5px 5px 0 rgba(30,27,24,.85)}
+.event .kick{display:inline-block;background:var(--newsink);color:var(--paper);font:500 13px var(--font-head);padding:1px 10px;margin-bottom:6px}
+.event h2{font:700 26px/1.3 'Pridi', var(--font-head);margin:0 0 8px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:15px;margin:0}
+.facts dt{font-weight:600;color:var(--stamp-dark)}
+.facts dd{margin:0}
+
+/* ใบสั่งงาน */
+.assign{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.ticket{flex:1;min-width:230px;background:#fff;border:2px dashed var(--newsink);border-radius:6px;padding:12px 14px}
+.ticket .lbl{font-size:13px;color:var(--muted)}
+.ticket .big{font:700 22px/1.3 'Pridi', var(--font-head);text-align:left}
+.ticket .hint{font-size:13.5px;color:var(--muted);margin-top:4px;text-align:left}
+.tier{display:inline-block;vertical-align:4px;font:500 12px var(--font-body);padding:1px 8px;border-radius:99px;border:1px solid var(--newsink)}
+.tier.formal{background:var(--newsink);color:var(--paper)}.tier.casual{background:#FFE58F}
+.checks span[title]{background:#FFF1C9}
+.word{display:inline-block;background:#FFE58F;border:2px solid var(--newsink);border-radius:999px;padding:2px 12px;margin:4px 6px 0 0;font:500 16px var(--font-head)}
+.word.pick{cursor:pointer;background:#fff}
+.word.pick.on{background:#FFE58F;box-shadow:0 3px 0 var(--newsink)}
+.word.used{opacity:.4;text-decoration:line-through}
+
+/* ช่องเขียนพาดหัว */
+.typer{margin-top:14px}
+.typer textarea{width:100%;min-height:86px;font:700 24px/1.35 'Pridi', var(--font-head);padding:12px;border:2px solid var(--newsink);border-radius:6px;background:var(--paper);resize:vertical}
+.typer .count{font-size:13px;color:var(--muted);text-align:right}
+.checks{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:14px}
+.checks span{padding:1px 10px;border-radius:99px;background:var(--bad-bg)}
+.checks span.ok{background:var(--ok-bg)}
+
+/* หน้าหนึ่ง: พาดหัวทุกชิ้น */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:14px}
+.clip{position:relative;background:var(--paper);border:1.5px solid #CFC5AE;padding:46px 16px 14px;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.clip:nth-child(3n+1){transform:rotate(-.8deg)}.clip:nth-child(3n+2){transform:rotate(.6deg)}
+.clip .letter{position:absolute;left:12px;top:8px;width:30px;height:30px;border-radius:99px;background:var(--newsink);color:var(--paper);display:flex;align-items:center;justify-content:center;font:700 16px 'Pridi'}
+.clip .angle{position:absolute;right:10px;top:9px;font-size:12px;border:1px solid var(--newsink);padding:0 8px;border-radius:99px;background:#fff}
+.clip .hl{font:700 21px/1.45 'Pridi', var(--font-head);word-break:break-word}
+.clip .seg{border-radius:3px;padding:0 1px}
+.clip.pickword .seg{cursor:pointer}
+.clip.pickword .seg:hover{background:#FFE58F}
+.clip .seg.sel{background:#FFE58F;outline:2px solid var(--newsink)}
+.clip .seg.up{text-decoration:line-through 3px var(--stamp);background:var(--accent-soft)}
+.clip .seg.down{text-decoration:underline dotted 2px var(--muted)}
+.clip .author{margin-top:10px;font-size:14px;color:var(--muted);border-top:1px dashed #CFC5AE;padding-top:6px}
+.clip .author b{color:var(--newsink)}
+.clip.editor{outline:4px solid var(--stamp);outline-offset:2px}
+.clip.guessable{cursor:pointer}
+.clip.guessable:hover{box-shadow:0 0 0 4px var(--pencil)}
+.clip.chosen{box-shadow:0 0 0 5px var(--pencil)}
+.clip.mine{opacity:.5;cursor:not-allowed}
+.clip .stampmark{position:absolute;right:12px;bottom:10px;transform:rotate(-10deg);border:3px solid var(--stamp);color:var(--stamp);font:700 14px 'Pridi';padding:0 8px;border-radius:4px;background:rgba(246,241,228,.9)}
+
+/* OBJECTION! */
+.objbtn{font:700 italic 26px 'Pridi', var(--font-head)!important;letter-spacing:1px;padding:12px 26px!important;transform:rotate(-2deg)}
+.objflash{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(255,255,255,.4);animation:fadeOut 1.1s forwards}
+.objflash span{font:700 italic 92px 'Pridi', var(--font-head);color:#fff;background:var(--stamp);padding:6px 40px;border:6px solid var(--newsink);transform:rotate(-6deg);box-shadow:10px 10px 0 var(--newsink);animation:slam .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slam{from{transform:rotate(-6deg) scale(2.4);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+@keyframes fadeOut{0%,70%{opacity:1}100%{opacity:0}}
+.objpanel{border:3px solid var(--stamp);border-radius:10px;padding:14px;background:#fff;margin-top:14px}
+.pickrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pickrow button{padding:7px 14px}
+.vote{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.vote .nm{min-width:90px;font-weight:500}
+.vote button{padding:5px 12px;font-size:14px}
+.log{margin-top:10px;font-size:14px}
+.log div{padding:4px 0;border-top:1px dashed var(--line)}
+
+/* คะแนน */
+.scoretable td.delta{font-weight:600}
+.plus{color:#2E7D4F}.minus{color:var(--err)}
+.badge{display:inline-block;font-size:12px;background:var(--newsink);color:var(--paper);border-radius:99px;padding:0 8px;margin-left:6px}
+
+/* หน้าส่งเครื่อง */
+#s-pass .panel{text-align:center;padding:34px 18px;background:var(--paper);border:2px solid var(--newsink)}
+#s-pass .big2{font:700 34px 'Pridi', var(--font-head)}
+.namegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+/* แบบแก้: โหวต + ครูตรวจ + ข้อคิดท้ายรอบ */
+.clip.voted{box-shadow:0 0 0 5px var(--pencil)}
+.clip .votes{position:absolute;right:12px;bottom:10px;font:700 15px 'Pridi';background:var(--newsink);color:var(--paper);border-radius:99px;padding:0 10px}
+.clip.top{outline:4px solid var(--stamp);outline-offset:2px}
+.tchk{display:flex;gap:6px;margin-top:10px}
+.tchk button{padding:4px 12px;font-size:14px}
+.ok-mark{color:#2E7D4F;font-weight:600}.no-mark{color:var(--err);font-weight:600}
+.lesson{margin-top:16px;background:#FFF8DB;border:2px solid var(--newsink);border-radius:8px;padding:12px 16px}
+.lesson h3{margin:0 0 6px;font-family:'Pridi', var(--font-head)}
+.lesson ul{margin:6px 0 0;padding-left:20px}
+.evpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:6px}
+.evpick button{text-align:left}
+</style>
+</head>
+<body class="news">
+<div class="wrap">
+  <div class="topbar"><a href="../subject.html?s=lang">← ภาษา</a><span class="tag" id="playerTag"></span></div>
+  <div class="masthead">
+    <h1>ห้องข่าวเดือด</h1>
+    <div class="meta"><span>เกมภาษาไทย · แบบแก้</span><span>โจทย์เดียวกัน เขียนพาดหัว โหวตอันที่ชอบ</span><span>3–8 คน</span></div>
+  </div>
+
+  <!-- ตั้งค่า -->
+  <section id="s-setup">
+    <div class="panel">
+      <h2>วิธีเล่น (3 ข้อ)</h2>
+      <div class="step"><span class="n">1</span><div>ทุกคนได้<b>เหตุการณ์และมุมข่าวเดียวกัน</b></div></div>
+      <div class="step"><span class="n">2</span><div>ผลัดกัน<b>เขียนพาดหัวข่าว</b> 1 ประโยค คนอื่นห้ามดู</div></div>
+      <div class="step"><span class="n">3</span><div>เปิดพาดหัวทุกอันแบบไม่บอกชื่อ แล้ว<b>โหวตอันที่ชอบที่สุด</b> · ได้ 1 แต้มต่อ 1 เสียง · ครบ 3 รอบ แต้มมากสุดชนะ</div></div>
+    </div>
+    <div class="panel">
+      <h2>ตั้งค่า</h2>
+      <label>จำนวนผู้เล่น (3–8)</label>
+      <div class="row"><button class="ghost" id="pMinus">−</button><b id="pCount">4</b><button class="ghost" id="pPlus">+</button></div>
+      <div id="names" class="namegrid"></div>
+      <div class="spread" style="margin-top:14px"><span class="tag" id="settingTag"></span><button id="btnStart">เริ่มเกม</button></div>
+    </div>
+  </section>
+
+  <section id="s-pass" class="hidden">
+    <div class="panel">
+      <div class="big2" id="passTitle"></div>
+      <div class="muted" id="passSub" style="margin-top:6px"></div>
+      <div style="margin-top:20px"><button data-act="ready">พร้อมแล้ว</button></div>
+    </div>
+  </section>
+
+  <section id="s-play" class="hidden"><div id="play"></div></section>
+
+  <section id="s-result" class="hidden">
+    <div class="panel" id="resultBox"></div>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button data-act="replay">เล่นอีกรอบ</button>
+      <a class="btn ghost" href="../subject.html?s=lang">เลือกเกมอื่น</a>
+    </div>
+  </section>
+</div>
+<script src="../shared/core.js"></script>
+<script src="../shared/howto.js"></script>
+<script src="../shared/tours.js"></script>
+<script>
+// ============================================================
+// ห้องข่าวเดือด (แบบแก้) — ปรับตามคำแนะนำพี่เมนเทอร์
+//   • เป้าหมายเดียว: เขียนพาดหัวให้เพื่อนโหวตมากที่สุด
+//   • ตัดออก: บรรณาธิการ/ทายใจ, คำเด็ดที่นักเรียนกรอกเอง, มุมข่าวคนละแบบ, ปุ่มจับผิด
+//   • ระดับ: ง่าย = ไม่มีคำเด็ด · กลาง = คำเด็ด 1 คำ · ยาก = 2 คำ + กฎระดับภาษา + เห็นข้อเท็จจริง 3 ข้อ
+//   • ครูคุมเกม (เลือกได้): ครูเลือกโจทย์/คำ และให้ ✓ ความถูกต้องก่อนโหวต (+1)
+//   • ท้ายรอบ: ข้อคิด 5W1H + ระดับภาษาของมุมข่าว
+// ข้อมูลเหตุการณ์ มุมข่าว คลังคำ คัดลอกมาจาก thai-newsroom.html
+// ============================================================
+// การ์ดเหตุการณ์: ข้อเท็จจริงครบ 5W1H ใช้ตัดสิน OBJECTION! เรื่องผิดข้อเท็จจริง
+const EVENTS = [
+  {t:'แมวหลุดเข้างานรับปริญญา', f:{ใคร:'แมวส้มชื่อ "ส้มฉุน" ของภารโรง', ทำอะไร:'เดินขึ้นเวทีไปนั่งบนโต๊ะใบปริญญา', ที่ไหน:'หอประชุมของมหาวิทยาลัยแห่งหนึ่ง', เมื่อไร:'เช้าวันเสาร์ เวลา 9 โมง', ทำไม:'ได้กลิ่นปลาทูจากถุงข้าวของแขก', ผล:'พิธีหยุด 5 นาที ไม่มีใครบาดเจ็บ'}},
+  {t:'ไฟดับทั้งตึกกลางสอบ', f:{ใคร:'นักเรียน ม.5 กว่า 200 คน', ทำอะไร:'สอบต่อโดยใช้ไฟฉายจากมือถือ', ที่ไหน:'ตึกเรียน 3 ชั้นของโรงเรียนประจำจังหวัด', เมื่อไร:'บ่ายวันจันทร์ ระหว่างสอบกลางภาค', ทำไม:'กระรอกกัดสายไฟ', ผล:'ไฟกลับมาใน 40 นาที ครูต่อเวลาสอบให้ 15 นาที'}},
+  {t:'หุ่นยนต์ส่งอาหารหลงเข้าห้องประชุม', f:{ใคร:'หุ่นยนต์ส่งอาหารของร้านตามสั่งหน้าโรงเรียน', ทำอะไร:'เสิร์ฟข้าวกะเพราไข่ดาวให้ผู้อำนวยการ', ที่ไหน:'ห้องประชุมผู้ปกครอง', เมื่อไร:'วันพุธ เวลาเที่ยงตรง', ทำไม:'ตั้งพิกัดส่งของผิด', ผล:'ผู้อำนวยการจ่ายเงินแล้วกินต่อ'}},
+  {t:'ฝนตกเป็นปลา', f:{ใคร:'ชาวบ้านริมแม่น้ำ', ทำอะไร:'เก็บปลาตัวเล็กที่ตกลงมากับฝนได้ 3 ถัง', ที่ไหน:'หมู่บ้านริมแม่น้ำแห่งหนึ่งในภาคกลาง', เมื่อไร:'คืนวันศุกร์', ทำไม:'พายุงวงช้างดูดน้ำจากบ่อปลาใกล้ ๆ', ผล:'ชาวบ้านนำไปทำแกงส้มแจกกัน'}},
+  {t:'จรวดขวดน้ำทำสถิติ', f:{ใคร:'นักเรียน ม.5 ทีม 3 คน', ทำอะไร:'ยิงจรวดขวดน้ำได้ไกล 120 เมตร', ที่ไหน:'สนามฟุตบอลโรงเรียน', เมื่อไร:'งานวันวิทยาศาสตร์ 18 สิงหาคม', ทำไม:'คำนวณปริมาณน้ำให้ได้ 1 ใน 3 ของขวด', ผล:'ได้รางวัลชนะเลิศระดับจังหวัด'}},
+  {t:'ช้างป่าเข้าร้านสะดวกซื้อ', f:{ใคร:'ช้างป่าพลายวัยรุ่น 1 ตัว', ทำอะไร:'เดินเข้าร้านแล้วหยิบขนมปังไป 3 แถว', ที่ไหน:'ร้านสะดวกซื้อริมถนนใกล้อุทยานแห่งชาติ', เมื่อไร:'ตี 2 ของคืนวันอาทิตย์', ทำไม:'ได้กลิ่นขนมหวาน', ผล:'ไม่มีใครบาดเจ็บ เจ้าหน้าที่อุทยานพากลับเข้าป่า'}},
+  {t:'วงดนตรีไทยไวรัล', f:{ใคร:'วงดนตรีไทยของโรงเรียน', ทำอะไร:'เล่นเพลงลูกทุ่งด้วยระนาดและซออู้', ที่ไหน:'งานกีฬาสีของโรงเรียน', เมื่อไร:'เมื่อวันศุกร์ที่แล้ว', ทำไม:'อยากให้คนรุ่นใหม่รู้จักดนตรีไทย', ผล:'คลิปมียอดวิว 2 ล้านครั้งใน 1 วัน'}},
+  {t:'คุณยายวัย 80 รับปริญญา', f:{ใคร:'คุณยายอายุ 80 ปี', ทำอะไร:'เรียนจบปริญญาตรีสาขาภาษาไทย', ที่ไหน:'มหาวิทยาลัยเปิดแห่งหนึ่ง', เมื่อไร:'พิธีรับปริญญาปีนี้', ทำไม:'อยากอ่านหนังสือให้หลานฟังได้คล่อง', ผล:'ใช้เวลาเรียนทั้งหมด 8 ปี'}},
+  {t:'ฝูงห่านบุกโรงอาหาร', f:{ใคร:'ฝูงห่าน 7 ตัวจากบ่อข้างโรงเรียน', ทำอะไร:'ไล่แย่งข้าวเหนียวหมูปิ้งจากนักเรียน', ที่ไหน:'โรงอาหารของโรงเรียน', เมื่อไร:'พักเที่ยงวันอังคาร', ทำไม:'บ่อน้ำแห้ง ห่านหาอาหารไม่ได้', ผล:'ภารโรงต้อนกลับด้วยไม้กวาด ไม่มีใครบาดเจ็บ'}},
+  {t:'ป้าขายลูกชิ้นคว้ารางวัลนักประดิษฐ์', f:{ใคร:'ป้าศรี แม่ค้าขายลูกชิ้นหน้าโรงเรียน', ทำอะไร:'ประดิษฐ์ไม้เสียบลูกชิ้นที่กินได้', ที่ไหน:'งานประกวดนวัตกรรมชุมชน', เมื่อไร:'สัปดาห์ที่แล้ว', ทำไม:'อยากลดขยะไม้เสียบในโรงเรียน', ผล:'ได้รางวัลที่ 1 และเงินทุน 50,000 บาท'}},
+];
+// มุมข่าว: ระดับภาษาที่ต้องใช้ (ใช้ตัดสิน OBJECTION! เรื่องผิดระดับภาษา)
+// f:true = สายทางการ → คำเด็ดที่เป็นสแลงต้องอยู่ในเครื่องหมายคำพูด " " (อ้างเป็นคำพูดของคนอื่น)
+const ANGLES = [
+  // สายทางการ
+  {n:'ข่าวหนัก', f:true, h:'ภาษาทางการ ไม่ใส่ความเห็นตัวเอง'},
+  {n:'ข่าวด่วน', f:true, h:'สั้น กระชับ เข้าประเด็นทันที'},
+  {n:'ข่าวท้องถิ่น', f:true, h:'เล่าผ่านมุมชาวบ้านและชุมชน'},
+  {n:'ข่าวต่างประเทศ', f:true, h:'เขียนเหมือนสำนักข่าวต่างประเทศรายงานเรื่องในไทย'},
+  {n:'ข่าวเศรษฐกิจ', f:true, h:'โยงเรื่องเงิน ราคา ตัวเลข ผลกระทบต่อการค้า'},
+  {n:'ข่าววิทยาศาสตร์', f:true, h:'อธิบายเหตุผลเชิงวิทยาศาสตร์'},
+  {n:'ข่าวการศึกษา', f:true, h:'มุมโรงเรียน ครู นักเรียน การเรียนรู้'},
+  {n:'ประกาศทางการ', f:true, h:'เขียนเหมือนประกาศของหน่วยงาน ขึ้นต้นว่า "ประกาศ" ได้'},
+  // สายเล่นได้
+  {n:'ข่าวบันเทิง', f:false, h:'กึ่งทางการ เล่าให้สนุก เล่นคำได้'},
+  {n:'เพจโซเชียล', f:false, h:'ภาษาปาก สแลง อีโมจิได้เต็มที่'},
+  {n:'ข่าวกีฬา', f:false, h:'ภาษานักพากย์กีฬา เล่าเหมือนการแข่งขัน'},
+  {n:'สัมภาษณ์', f:false, h:'ต้องมีคำพูดของคนในเหตุการณ์ในเครื่องหมาย " "'},
+  {n:'คอลัมน์ความเห็น', f:false, h:'ใส่ความเห็นของผู้เขียนได้ ต้องบอกจุดยืนชัด'},
+  {n:'รีวิวอินฟลูเอนเซอร์', f:false, h:'เล่าเหมือนรีวิวของ ให้ดาวได้'},
+  {n:'ข่าวสายมู', f:false, h:'โยงกับโชคลาง ดวง ความเชื่อ แบบขำ ๆ'},
+  {n:'เล่าให้เด็กฟัง', f:false, h:'ใช้คำง่าย ๆ ให้เด็กประถมเข้าใจ'},
+];
+// คลังคำเด็ดสำรอง (คัดแล้ว เหมาะกับโรงเรียน)
+const WORD_BANK = ['ปังมาก','ตัวแม่','ฉ่ำ','จึ้ง','มงลง','เกินต้าน','ไวรัล','ช็อกตาแตก','ตะมุตะมิ','แกง','ขิง','ซีนนี้','เริ่ด','ต๊าช','ฟาดเรียบ','มูเตลู','เผือก','คอนเทนต์','สายมู','ใจฟู','ปลดล็อก','กาวมาก','อย่างหนัก','สุดคิ้ว','นอยด์','บ้งมาก','สตอรี่','ตึงมาก'];
+// คำต้องห้าม: ตัวกรองเบื้องต้นสำหรับคำที่นักเรียนกรอกเอง (ของจริงควรมีรายการที่ครูแก้ได้)
+const BLOCK = ['เหี้ย','สัส','ควย','เย็ด','หี','แตด','ส้นตีน','ไอ้สัตว์','อีดอก','กะหรี่','ระยำ','จัญไร','เชี่ย','แม่ง'];
+const blocked = w => BLOCK.some(b => w.replace(/\s/g, '').includes(b));
+const MAX_HL = 120, ROUNDS = 3;
+const hasWord = (text, w) => text.toLowerCase().includes(w.toLowerCase());
+const quoted = (text, w) => [...text.matchAll(/["“”'‘’]([^"“”'‘’]*)["“”'‘’]/g)].some(m => hasWord(m[1], w));
+const LETTERS = 'กขคงจฉชซ';
+
+// ============================================================
+// ตั้งค่า
+// ============================================================
+const me = requirePlayer('../') || {name:'', id:''};
+$('playerTag').textContent = `${me.name} (${me.id})`;
+const st = getSettings();
+mountSettings({top:true,
+  diffNotes:{easy:'ไม่ต้องใส่คำเด็ด · มุมข่าวสายเล่นได้ · มีคำแนะนำ', mid:'ต้องใส่คำเด็ด 1 คำ · มุมข่าวสุ่มทุกแบบ · มีคำแนะนำ', hard:'ต้องใส่คำเด็ด 2 คำ · มุมทางการต้องใส่สแลงใน " " · เห็นข้อเท็จจริงแค่ 3 ข้อ'},
+  extras:[{key:'teacher', label:'ครูคุมเกม', options:[['off','ไม่มี (นักเรียนเล่นเอง)'],['on','มีครูคุม (ครูเลือกโจทย์ + ตรวจ)']]}]});
+const DIFF = st.difficulty || 'mid';
+const TEACHER = st.teacher === 'on';
+const NWORDS = {easy:0, mid:1, hard:2}[DIFF];
+const SHOW_HINT = DIFF !== 'hard';
+$('settingTag').textContent = `ระดับ: ${DIFF_TH[DIFF]}${TEACHER ? ' · มีครูคุม' : ''}`;
+
+let nP = 4;
+function renderSetup(){
+  $('pCount').textContent = nP;
+  const old = [...document.querySelectorAll('#names input')].map(i => i.value);
+  $('names').innerHTML = Array.from({length:nP}, (_, i) =>
+    `<input value="${esc(old[i] || (i === 0 ? me.name || 'ผู้เล่น 1' : 'ผู้เล่น ' + (i + 1)))}" maxlength="14" aria-label="ชื่อผู้เล่นคนที่ ${i + 1}">`).join('');
+}
+$('pMinus').onclick = () => { if (nP > 3){ nP--; renderSetup(); } };
+$('pPlus').onclick = () => { if (nP < 8){ nP++; renderSetup(); } };
+renderSetup();
+
+// ============================================================
+// สถานะเกม
+// ============================================================
+let G = null, afterPass = null, UI = {};
+const SECTIONS = ['s-setup', 's-pass', 's-play', 's-result'];
+function show(id){
+  SECTIONS.forEach(s => $(s).classList.toggle('hidden', s !== id));
+  document.body.classList.toggle('playing', id !== 's-setup');
+  try { scrollTo(0, 0); } catch(e){}
+}
+function passTo(title, sub, fn){
+  $('passTitle').textContent = title; $('passSub').textContent = sub;
+  afterPass = fn; show('s-pass');
+}
+const P = i => G.players[i];
+const play = h => { $('play').innerHTML = h; show('s-play'); };
+const factsHTML = (ev, limit) => `<dl class="facts">${Object.entries(ev.f).slice(0, limit || 99).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+const eventHTML = (ev, limit) => `<div class="event"><span class="kick">เหตุการณ์รอบนี้</span><h2>${esc(ev.t)}</h2>${factsHTML(ev, limit)}</div>`;
+const angleHTML = a => `<div class="big">${a.n} <span class="tier ${a.f ? 'formal' : 'casual'}">${a.f ? 'ทางการ' : 'เล่นได้'}</span></div>${SHOW_HINT ? `<div class="hint">${a.h}${a.f && NWORDS ? ' · คำเด็ดที่เป็นสแลงใส่ใน " " เหมือนอ้างคำพูดคนอื่น' : ''}</div>` : ''}`;
+const anglePool = () => DIFF === 'easy' ? ANGLES.filter(a => !a.f) : ANGLES;
+
+function startGame(){
+  const names = [...document.querySelectorAll('#names input')].map((x, i) => x.value.trim() || 'ผู้เล่น ' + (i + 1));
+  G = {players: names.map(name => ({name, score:0})), round:0, events: shuffle(EVENTS), angles: shuffle(anglePool()), used:new Set()};
+  beginRound();
+}
+
+// ---------- เริ่มรอบ: สุ่มโจทย์ หรือให้ครูเลือก ----------
+function beginRound(){
+  if (G.round >= ROUNDS) return finish();
+  const ev = G.events[G.round % G.events.length];
+  const angle = G.angles[G.round % G.angles.length];
+  const words = shuffle(WORD_BANK.filter(w => !G.used.has(w))).slice(0, NWORDS);
+  G.R = {ev, angle, words, entries:[], votes:{}, ok:{}};
+  if (!TEACHER) return startWriting();
+  passTo('ส่งเครื่องให้ครู', `รอบที่ ${G.round + 1}/${ROUNDS} · ครูเลือกโจทย์ (หรือกดใช้ที่สุ่มให้ได้เลย)`, () => { UI = {}; renderTeacherSetup(); });
+}
+function renderTeacherSetup(){
+  const R = G.R;
+  play(`<div class="panel"><div class="spread"><h2 style="margin:0">ครู: เลือกโจทย์รอบที่ ${G.round + 1}</h2><span class="tag">นักเรียนห้ามดู</span></div>
+    <label>เหตุการณ์</label><div class="evpick">${EVENTS.map((e, k) => `<button class="${R.ev === e ? '' : 'ghost'}" data-act="tEv" data-k="${k}">${esc(e.t)}</button>`).join('')}</div>
+    <label>มุมข่าว (กำหนดระดับภาษา)</label><div class="pickrow">${anglePool().map((a, k) => `<button class="${R.angle === a ? '' : 'ghost'}" data-act="tAngle" data-k="${k}">${a.n}${a.f ? ' · ทางการ' : ''}</button>`).join('')}</div>
+    ${NWORDS ? `<label>คำเด็ดที่ต้องใส่ (เลือก ${NWORDS} คำ หรือพิมพ์เอง)</label>
+      <div>${WORD_BANK.map((w, k) => `<span class="word pick ${R.words.includes(w) ? 'on' : ''}" data-act="tWord" data-k="${k}">${esc(w)}</span>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><input id="tOwn" maxlength="20" placeholder="พิมพ์คำของครูเอง" style="flex:1"><button class="ghost" data-act="tOwn">เพิ่มคำ</button></div>
+      <div class="muted" style="margin-top:6px">ที่เลือก: ${R.words.map(esc).join(', ') || '—'}</div>` : ''}
+    <div class="err" style="margin-top:6px">${UI.err || ''}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-act="tGo">เริ่มรอบนี้</button></div></div>`);
+}
+function addTeacherWord(w){
+  const R = G.R; w = w.trim(); if (!w) return;
+  if (blocked(w)){ UI.err = 'คำนี้ไม่เหมาะกับห้องเรียน'; return; }
+  UI.err = '';
+  if (R.words.includes(w)) R.words = R.words.filter(x => x !== w);
+  else { R.words.push(w); while (R.words.length > NWORDS) R.words.shift(); }
+}
+
+// ---------- เขียนพาดหัว ----------
+function startWriting(){
+  G.R.words.forEach(w => G.used.add(w));
+  G.R.writeQ = G.players.map((_, i) => i);
+  nextWriter();
+}
+function nextWriter(){
+  const R = G.R;
+  if (!R.writeQ.length) return toBoard();
+  const i = R.writeQ.shift();
+  passTo(`ส่งเครื่องให้ ${P(i).name}`, `รอบที่ ${G.round + 1}/${ROUNDS} · เขียนพาดหัว · คนอื่นห้ามดูจอ`, () => { UI = {pi:i, text:'', err:''}; renderWriter(); });
+}
+function checksHTML(text){
+  const R = G.R, formal = R.angle.f;
+  return R.words.map(w => {
+    const has = hasWord(text, w), q = has && quoted(text, w);
+    if (!has) return `<span>○ ${esc(w)}</span>`;
+    if (formal && !q) return `<span>${DIFF === 'hard' ? '✗' : '⚠'} ${esc(w)} ต้องอยู่ใน " "</span>`;
+    return `<span class="ok">✓ ${esc(w)}</span>`;
+  }).join('');
+}
+function renderWriter(){
+  const R = G.R, p = P(UI.pi);
+  const wordsBox = R.words.length ? `<div class="ticket"><div class="lbl">คำเด็ดที่ต้องใส่ในพาดหัว</div><div>${R.words.map(w => `<span class="word">${esc(w)}</span>`).join('')}</div></div>` : '';
+  play(`<div class="panel"><div class="spread"><h2 style="margin:0">${esc(p.name)} · นักข่าว</h2><span class="tag">รอบ ${G.round + 1}/${ROUNDS}</span></div>
+    <div style="margin-top:12px">${eventHTML(R.ev, DIFF === 'hard' ? 3 : 0)}</div>
+    <div class="assign"><div class="ticket"><div class="lbl">มุมข่าว (ทุกคนได้เหมือนกัน)</div>${angleHTML(R.angle)}</div>${wordsBox}</div>
+    <div class="typer"><label>พาดหัวข่าว (ไม่เกิน ${MAX_HL} ตัวอักษร)</label>
+      <textarea id="hl" maxlength="${MAX_HL}" placeholder="เขียนให้เพื่อนอยากโหวต: ตรงมุมข่าว ข้อเท็จจริงถูก และน่าอ่าน">${esc(UI.text)}</textarea>
+      <div class="spread"><div class="checks" id="checks">${checksHTML(UI.text)}</div><div class="count" id="hlCount">${UI.text.length}/${MAX_HL}</div></div></div>
+    <div class="err" style="margin-top:6px">${UI.err}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button data-act="submitHL">ส่งพาดหัว</button></div></div>`);
+  const ta = $('hl');
+  ta.addEventListener('input', () => { UI.text = ta.value; $('hlCount').textContent = `${ta.value.length}/${MAX_HL}`; $('checks').innerHTML = checksHTML(ta.value); });
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+function submitHL(){
+  const R = G.R, text = UI.text.trim();
+  UI.err = '';
+  if (text.length < 8) UI.err = 'พาดหัวสั้นไป เขียนอีกนิด';
+  else if (blocked(text)) UI.err = 'มีคำที่ไม่เหมาะกับห้องเรียน';
+  else if (R.words.some(w => !hasWord(text, w))) UI.err = 'ยังใส่คำเด็ดไม่ครบ';
+  else if (DIFF === 'hard' && R.angle.f && R.words.some(w => !quoted(text, w))) UI.err = 'มุมข่าวทางการ: ใส่คำเด็ดไว้ใน " " เหมือนอ้างคำพูดคนอื่น';
+  if (UI.err) return renderWriter();
+  R.entries.push({author:UI.pi, text});
+  nextWriter();
+}
+
+// ---------- เปิดหน้าหนึ่ง → (ครูตรวจ) → โหวต ----------
+function toBoard(){
+  const R = G.R;
+  R.order = shuffle(R.entries.map((_, k) => k));
+  if (TEACHER) return passTo('ส่งเครื่องให้ครู', 'ครูให้ ✓ พาดหัวที่ภาษาถูก ตรงข้อเท็จจริง และตรงระดับภาษาของมุมข่าว', () => { UI = {}; renderTeacherCheck(); });
+  startVotes();
+}
+function clipHTML(k, pos, o = {}){
+  const R = G.R, e = R.entries[k];
+  const cls = ['clip', o.pick ? (o.mine ? 'mine' : 'guessable') : '', o.chosen ? 'voted' : '', o.top ? 'top' : ''].join(' ');
+  const ok = R.ok[k];
+  return `<div class="${cls}" ${o.pick && !o.mine ? `data-act="vote" data-k="${k}"` : ''}>
+    <span class="letter">${LETTERS[pos]}</span>
+    <div class="hl">${esc(e.text)}</div>
+    ${o.check ? `<div class="tchk"><button class="${ok === true ? '' : 'ghost'}" data-act="tOk" data-k="${k}" data-v="1">✓ ถูกต้อง</button><button class="${ok === false ? '' : 'ghost'}" data-act="tOk" data-k="${k}" data-v="0">✗ ยังไม่ถูก</button></div>` : ''}
+    ${o.reveal ? `<div class="author"><b>${esc(P(e.author).name)}</b>${TEACHER ? ` · ครู: ${ok ? '<span class="ok-mark">✓</span>' : '<span class="no-mark">✗</span>'}` : ''}</div><span class="votes">${o.votes} เสียง</span>` : ''}
+  </div>`;
+}
+function renderTeacherCheck(){
+  const R = G.R, done = R.order.every(k => R.ok[k] != null);
+  play(`<div class="panel"><div class="spread"><h2 style="margin:0">ครู: ตรวจพาดหัว</h2><span class="tag">ได้ ✓ = +1 แต้ม</span></div>
+    <div style="margin-top:10px">${eventHTML(R.ev)}</div>
+    <div class="muted" style="margin-top:8px">มุมข่าว: <b>${R.angle.n}</b> (${R.angle.f ? 'ทางการ' : 'เล่นได้'}) · ${R.angle.h}</div>
+    <div class="board">${R.order.map((k, pos) => clipHTML(k, pos, {check:true})).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-act="tCheckDone" ${done ? '' : 'disabled'}>ตรวจเสร็จ → ให้นักเรียนโหวต</button></div></div>`);
+}
+function startVotes(){ G.R.voteQ = G.players.map((_, i) => i); nextVoter(); }
+function nextVoter(){
+  const R = G.R;
+  if (!R.voteQ.length) return score();
+  const i = R.voteQ.shift();
+  passTo(`ส่งเครื่องให้ ${P(i).name}`, 'โหวตแบบลับ · คนอื่นห้ามดู', () => { UI = {pi:i, pick:null}; renderVote(); });
+}
+function renderVote(){
+  const R = G.R, mine = R.entries.findIndex(e => e.author === UI.pi);
+  play(`<div class="panel"><h2>${esc(P(UI.pi).name)}: ชอบพาดหัวไหนที่สุด?</h2>
+    <div class="muted">ดูว่าตรงมุมข่าว "${R.angle.n}" ข้อเท็จจริงถูก และน่าอ่าน · พาดหัวของตัวเองเลือกไม่ได้</div>
+    <div class="board">${R.order.map((k, pos) => clipHTML(k, pos, {pick:true, mine:k === mine, chosen:UI.pick === k})).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-act="voteDone" ${UI.pick != null ? '' : 'disabled'}>ยืนยันโหวต</button></div></div>`);
+}
+
+// ---------- คิดแต้ม + ข้อคิดท้ายรอบ ----------
+function score(){
+  const R = G.R, d = G.players.map(() => 0);
+  const votesFor = k => Object.values(R.votes).filter(v => v === k).length;
+  R.entries.forEach((e, k) => { d[e.author] += votesFor(k) + (TEACHER && R.ok[k] ? 1 : 0); });
+  G.players.forEach((p, i) => p.score += d[i]);
+  const top = Math.max(...R.entries.map((_, k) => votesFor(k)));
+  const best = R.entries.map((_, k) => k).filter(k => votesFor(k) === top && top > 0);
+  play(`<div class="panel"><div class="spread"><h2 style="margin:0">เฉลยรอบ ${G.round + 1}</h2><span class="tag">มุมข่าว: ${R.angle.n}</span></div>
+    <div class="board">${R.order.map((k, pos) => clipHTML(k, pos, {reveal:true, votes:votesFor(k), top:best.includes(k)})).join('')}</div>
+    <table class="scoretable" style="margin-top:12px"><tr><th>ผู้เล่น</th><th>รอบนี้</th><th>รวม</th></tr>
+      ${G.players.map((p, i) => `<tr><td>${esc(p.name)}</td><td class="delta ${d[i] > 0 ? 'plus' : ''}">${d[i] > 0 ? '+' : ''}${d[i]}</td><td><b>${p.score}</b></td></tr>`).join('')}</table>
+    ${lessonHTML(R, best)}
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-act="nextRound">${G.round + 1 >= ROUNDS ? 'ดูผลรวม' : 'รอบต่อไป'}</button></div></div>`);
+}
+function lessonHTML(R, best){
+  const keys = Object.keys(R.ev.f);
+  return `<div class="lesson"><h3>📝 ข้อคิดท้ายรอบ</h3>
+    <div>พาดหัวข่าวที่ดีตอบคำถาม <b>${keys.join(' · ')}</b> ให้ได้มากที่สุดในประโยคเดียว</div>
+    ${best.length ? `<div style="margin-top:6px">ลองชวนกันดู: พาดหัวที่ได้โหวตมากสุดตอบข้อไหนบ้าง และขาดข้อไหน?</div>` : ''}
+    <ul>${keys.map(k => `<li><b>${k}:</b> ${esc(R.ev.f[k])}</li>`).join('')}</ul>
+    <div style="margin-top:8px"><b>ระดับภาษา:</b> มุม "${R.angle.n}" เป็นสาย${R.angle.f ? 'ทางการ ใช้ภาษาเขียน ไม่ใส่ความเห็นหรือสแลงตรงๆ (ถ้าจะใช้ให้อ้างเป็นคำพูดใน " ")' : 'เล่นได้ ใช้ภาษาปากหรือสแลงได้ แต่ข้อเท็จจริงต้องถูก'} · ${R.angle.h}</div></div>`;
+}
+
+function finish(){
+  const rows = G.players.map((p, i) => ({...p, i})).sort((a, b) => b.score - a.score);
+  saveResult({gameId:'thai-newsroom-v2', score:P(0).score, correct:0, total:G.players.length, wrong:[]});
+  $('resultBox').innerHTML = `<div class="masthead" style="margin-bottom:10px"><h1 style="font-size:36px">นักข่าวดีเด่น: ${esc(rows[0].name)} 🏆</h1></div>
+    <table><tr><th>#</th><th>ผู้เล่น</th><th>แต้ม</th></tr>${rows.map((r, k) => `<tr><td>${k + 1}</td><td>${esc(r.name)}</td><td><b>${r.score}</b></td></tr>`).join('')}</table>`;
+  show('s-result');
+}
+
+// ============================================================
+// ปุ่มทั้งหมด
+// ============================================================
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t || t.disabled || !t.dataset.act) return;
+  const a = t.dataset.act, k = +t.dataset.k;
+  switch (a){
+    case 'ready': return afterPass && afterPass();
+    case 'replay': G = null; return show('s-setup');
+    case 'tEv': G.R.ev = EVENTS[k]; return renderTeacherSetup();
+    case 'tAngle': G.R.angle = anglePool()[k]; return renderTeacherSetup();
+    case 'tWord': addTeacherWord(WORD_BANK[k]); return renderTeacherSetup();
+    case 'tOwn': addTeacherWord(($('tOwn') || {}).value || ''); return renderTeacherSetup();
+    case 'tGo':
+      if (G.R.words.length < NWORDS){ UI.err = `เลือกคำเด็ดให้ครบ ${NWORDS} คำ`; return renderTeacherSetup(); }
+      return startWriting();
+    case 'submitHL': return submitHL();
+    case 'tOk': G.R.ok[k] = t.dataset.v === '1'; return renderTeacherCheck();
+    case 'tCheckDone': return startVotes();
+    case 'vote': UI.pick = k; return renderVote();
+    case 'voteDone': G.R.votes[UI.pi] = UI.pick; return nextVoter();
+    case 'nextRound': G.round++; return beginRound();
+  }
+});
+$('btnStart').onclick = startGame;
+</script>
+</body>
+</html>

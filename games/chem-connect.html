@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เรียงธาตุ</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.opt{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left;padding:10px 12px}
+.opt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.opt.on{border-color:var(--accent);background:#f3f0fd}
+.board{display:grid;grid-template-columns:22px repeat(18,minmax(36px,1fr));gap:3px;min-width:700px}
+.board .gh,.board .ph{text-align:center;font-size:11px;color:var(--muted);align-self:center}
+.slot{border:2px dashed #d9c7c7;border-radius:8px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;font-size:12px;color:var(--muted)}
+.slot.over{border-color:var(--accent);background:#f3f0fd}
+.slot.ready{cursor:pointer}
+.slot.d{border-color:#b9d3ee}
+.slot.main{background:#fffaf0}
+.slot.fixed{border:1px solid var(--line);background:#efedf3;color:#a7a2b5;font-size:12px}
+.slot.fixed small{font-size:8px}
+.slot.own{border-style:solid;color:#fff;font-weight:600;font-size:15px}
+.slot.own small{font-size:9px;font-weight:400;opacity:.85}
+.slot.flash{outline:3px solid #f1c40f;outline-offset:1px}
+.slot.win{outline:3px solid #2e2a3d;outline-offset:1px}
+.hand{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tile{width:84px;height:92px;border-radius:12px;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;user-select:none}
+.tile b{font-size:24px}
+.tile small{font-size:12px;color:var(--muted);text-align:center;line-height:1.2}
+.tile.on{border-color:var(--accent);background:#f3f0fd;transform:translateY(-4px)}
+.tile.off{opacity:.45;cursor:default}
+.dot{display:inline-block;width:12px;height:12px;border-radius:99px;vertical-align:middle;margin-right:6px}
+.msg{text-align:center;min-height:24px;margin:10px 0;font-size:15px}
+.msg.ok{color:#2e8b57}.msg.bad{color:var(--err)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><a href="../subject.html?s=chem">← เคมี</a><span class="tag" id="playerTag"></span></div>
+  <h1>เรียงธาตุ</h1>
+
+  <!-- ตั้งค่า -->
+  <section id="s-intro">
+    <div class="panel">
+      <h2>วิธีเล่น</h2>
+      <div class="step"><span class="n">1</span><div>แต่ละทีมมี<b>แผ่นธาตุ 4 แผ่น</b> ถึงตาให้<b>ลาก</b>แผ่นไปวางในช่องที่ถูกต้องบนตาราง (หรือแตะแผ่น แล้วแตะช่อง)</div></div>
+      <div class="step"><span class="n">2</span><div>วาง<b>ถูก</b> → ช่องเป็นสีทีมเรา · วาง<b>ผิด</b> → เสียตาทันที แผ่นกลับไปใต้กอง</div></div>
+      <div class="step"><span class="n">3</span><div>ลงแล้วแผ่นหายจากมือ จั่วแผ่นใหม่จากกองกลาง</div></div>
+      <div class="muted">ตารางธาตุเต็มแผ่นเหมือนในหนังสือ · ระดับง่าย/กลางลงเฉพาะหมู่ 1, 2, 13–18 · ระดับยากรวมโลหะทรานซิชัน (ตัวกลาง) ด้วย</div>
+    </div>
+    <div class="panel">
+      <h2>ตั้งค่าเกม</h2>
+      <label>ผู้เล่น</label>
+      <div class="opts" data-key="mode">
+        <button class="opt on" data-v="bot">เล่นกับบอท<small>เราเป็นทีมแดง</small></button>
+        <button class="opt" data-v="local">หลายทีมจอเดียว<small>ผลัดกันเล่น ฉายหน้าห้องได้</small></button>
+      </div>
+      <div id="nTeamsBox" class="hidden"><label>จำนวนทีม</label><select id="nTeams"><option>2</option><option>3</option><option>4</option></select></div>
+      <label>ชนะยังไง</label>
+      <div class="opts" data-key="win">
+        <button class="opt on" data-v="four">เรียง 4<small>4 ช่องติดกัน แนวนอน ตั้ง หรือทแยง</small></button>
+        <button class="opt" data-v="line">ครบหมู่หรือคาบ<small>ยึดได้ทั้งแนวตั้งหรือแนวนอน (แนวละ 3 ช่องขึ้นไป)</small></button>
+        <button class="opt" data-v="most">ลงเยอะสุด<small>เล่นจนกระดานเต็ม</small></button>
+      </div>
+      <label>ลงผิดแล้ว</label>
+      <div class="opts" data-key="reveal">
+        <button class="opt on" data-v="yes">เฉลย<small>กระพริบช่องที่ถูก</small></button>
+        <button class="opt" data-v="no">ไม่เฉลย<small>บอกแค่ว่าผิด ต้องจำเอง</small></button>
+      </div>
+      <div class="spread" style="margin-top:14px"><span class="tag" id="settingTag"></span><button id="btnStart">เริ่มเกม</button></div>
+    </div>
+  </section>
+
+  <!-- เล่น -->
+  <section id="s-play" class="hidden">
+    <div class="spread">
+      <div class="row" id="turnBar"></div>
+      <div class="row" id="scoreBar"></div>
+    </div>
+    <div class="panel">
+      <div class="ptwrap"><div class="board" id="board"></div></div>
+      <div class="muted center" style="margin-top:6px;font-size:12px">แลนทาไนด์ (La–Yb) และแอกทิไนด์ (Ac–No) ไม่ได้ใช้ในเกมนี้ · ช่องสีเทา = ระดับนี้ยังไม่ต้องลง</div>
+      <div class="msg" id="msg"></div>
+      <div class="row hidden" id="nextRow" style="justify-content:center"><button id="btnNext">ส่งตาให้ทีมต่อไป</button></div>
+    </div>
+    <div class="panel">
+      <div class="spread"><h2 id="handTitle"></h2><span class="muted" id="handHint"></span></div>
+      <div class="hand" id="hand"></div>
+    </div>
+  </section>
+
+  <!-- ผล -->
+  <section id="s-result" class="hidden">
+    <div class="panel" id="resultBox"></div>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button id="btnReplay">เล่นอีกรอบ</button>
+      <a class="btn ghost" href="../subject.html?s=chem">เลือกเกมอื่น</a>
+    </div>
+  </section>
+</div>
+<script src="../shared/core.js"></script>
+<script src="../shared/howto.js"></script>
+<script src="../shared/tours.js"></script>
+<script>
+// ============================================================
+// ข้อมูล: ตารางธาตุเต็ม 18 หมู่ 7 คาบ (ไม่รวมแลนทาไนด์ La–Yb / แอกทิไนด์ Ac–No)
+// หมู่ 3 คาบ 6–7 ใช้ Lu / Lr ตามแบบตารางในหลักสูตร
+// [สัญลักษณ์, เลขอะตอม, ชื่อไทย, หมู่, คาบ]
+// ============================================================
+const ALL = [];
+function addRow(period, startGroup, list){
+  list.split(' ').forEach((x, i) => { const [s, z, th] = x.split(':'); ALL.push({s, z:+z, th, group:startGroup + i, period}); });
+}
+addRow(1, 1, 'H:1:ไฮโดรเจน'); addRow(1, 18, 'He:2:ฮีเลียม');
+addRow(2, 1, 'Li:3:ลิเทียม Be:4:เบริลเลียม');
+addRow(2, 13, 'B:5:โบรอน C:6:คาร์บอน N:7:ไนโตรเจน O:8:ออกซิเจน F:9:ฟลูออรีน Ne:10:นีออน');
+addRow(3, 1, 'Na:11:โซเดียม Mg:12:แมกนีเซียม');
+addRow(3, 13, 'Al:13:อะลูมิเนียม Si:14:ซิลิคอน P:15:ฟอสฟอรัส S:16:กำมะถัน Cl:17:คลอรีน Ar:18:อาร์กอน');
+addRow(4, 1, 'K:19:โพแทสเซียม Ca:20:แคลเซียม Sc:21:สแกนเดียม Ti:22:ไทเทเนียม V:23:วาเนเดียม Cr:24:โครเมียม Mn:25:แมงกานีส Fe:26:เหล็ก Co:27:โคบอลต์ Ni:28:นิกเกิล Cu:29:ทองแดง Zn:30:สังกะสี Ga:31:แกลเลียม Ge:32:เจอร์เมเนียม As:33:สารหนู Se:34:ซีลีเนียม Br:35:โบรมีน Kr:36:คริปทอน');
+addRow(5, 1, 'Rb:37:รูบิเดียม Sr:38:สตรอนเชียม Y:39:อิตเทรียม Zr:40:เซอร์โคเนียม Nb:41:ไนโอเบียม Mo:42:โมลิบดีนัม Tc:43:เทคนีเชียม Ru:44:รูทีเนียม Rh:45:โรเดียม Pd:46:แพลเลเดียม Ag:47:เงิน Cd:48:แคดเมียม In:49:อินเดียม Sn:50:ดีบุก Sb:51:พลวง Te:52:เทลลูเรียม I:53:ไอโอดีน Xe:54:ซีนอน');
+addRow(6, 1, 'Cs:55:ซีเซียม Ba:56:แบเรียม Lu:71:ลูทีเชียม Hf:72:แฮฟเนียม Ta:73:แทนทาลัม W:74:ทังสเตน Re:75:รีเนียม Os:76:ออสเมียม Ir:77:อิริเดียม Pt:78:แพลทินัม Au:79:ทองคำ Hg:80:ปรอท Tl:81:แทลเลียม Pb:82:ตะกั่ว Bi:83:บิสมัท Po:84:พอโลเนียม At:85:แอสทาทีน Rn:86:เรดอน');
+addRow(7, 1, 'Fr:87:แฟรนเซียม Ra:88:เรเดียม Lr:103:ลอว์เรนเซียม Rf:104:รัทเทอร์ฟอร์เดียม Db:105:ดุบเนียม Sg:106:ซีบอร์เกียม Bh:107:โบห์เรียม Hs:108:ฮัสเซียม Mt:109:ไมต์เนเรียม Ds:110:ดาร์มสตัดเทียม Rg:111:เรินต์เกเนียม Cn:112:โคเปอร์นิเซียม Nh:113:นิโฮเนียม Fl:114:เฟลโรเวียม Mc:115:มอสโกเวียม Lv:116:ลิเวอร์มอเรียม Ts:117:เทนเนสซีน Og:118:โอกาเนสซอน');
+ALL.forEach(e => { e.r = e.period - 1; e.c = e.group - 1; e.block = e.group >= 3 && e.group <= 12 ? 'd' : 'main'; });
+
+const TEAMS = [{name:'ทีมแดง',color:'#d35454'},{name:'ทีมฟ้า',color:'#3b7dd8'},{name:'ทีมเขียว',color:'#2e9b62'},{name:'ทีมเหลือง',color:'#d19a12'}];
+const HAND = 4;
+
+// ============================================================
+// ตั้งค่า
+// ============================================================
+const player = requirePlayer('../') || {name:'', id:''};
+const st = getSettings();
+mountSettings({diffNotes:{"easy": "หมู่ 1, 2, 13–18 มีเลขอะตอมบอก", "mid": "หมู่ 1, 2, 13–18 ไม่มีเลขบอก", "hard": "ทั้งตารางรวมโลหะทรานซิชัน"}, extras:[]});
+$('playerTag').textContent = `${player.name} (${player.id})`;
+$('settingTag').textContent = `ระดับ: ${DIFF_TH[st.difficulty]}`;
+// play(e) = ช่องนี้ลงแผ่นได้ไหม · ที่เหลือโชว์เป็นสีเทาให้ดูตำแหน่ง
+const CFG = {
+  easy:{play:e => e.block === 'main', showZ:true,  bot:0.55, label:'สีแดง+เหลือง (มีเลขอะตอมบอก)'},
+  mid: {play:e => e.block === 'main', showZ:false, bot:0.65, label:'สีแดง+เหลือง'},
+  hard:{play:e => true,                                showZ:false, bot:0.75, label:'ทั้งตาราง รวมโลหะทรานซิชัน'},
+}[st.difficulty];
+
+// ธาตุใต้เส้นขั้นบันไดในบล็อก p — ไม่ใช้ในเกม (โชว์เป็นสีเทา)
+const EXCLUDE = new Set('Al Ga Ge In Sn Sb Tl Pb Bi Po Nh Fl Mc Lv Ts'.split(' '));
+const playable = e => !EXCLUDE.has(e.s) && CFG.play(e);
+const CELLS = ALL.filter(playable);          // ช่องที่ลงแผ่นได้
+$('settingTag').textContent += ` · ${CFG.label}`;
+const cellAt = (r, c) => CELLS.find(e => e.r === r && e.c === c);
+const bySym = s => ALL.find(e => e.s === s);
+
+const opt = {mode:'bot', win:'four', reveal:'yes'};
+document.querySelectorAll('.opts').forEach(box => box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+  opt[box.dataset.key] = b.dataset.v;
+  box.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === b));
+  $('nTeamsBox').classList.toggle('hidden', opt.mode !== 'local');
+}));
+
+// ============================================================
+// เกม
+// ============================================================
+let G = null, picked = null;
+function show(id){ ['s-intro','s-play','s-result'].forEach(s => $(s).classList.toggle('hidden', s !== id)); try { window.scrollTo(0,0); } catch(e){} }
+
+function startGame(){
+  const n = opt.mode === 'bot' ? 2 : +$('nTeams').value;
+  G = {
+    teams: TEAMS.slice(0, n).map((t, i) => ({...t, hand:[], bot: opt.mode === 'bot' && i === 1})),
+    deck: shuffle(CELLS.map(e => e.s)),
+    owner: {},                // สัญลักษณ์ -> ทีม
+    turn: 0, waiting:false, over:false, winLine:null,
+    stats: {correct:0, total:0, wrong:[]},
+  };
+  G.teams.forEach(t => draw(t));
+  buildBoard();
+  show('s-play');
+  beginTurn();
+}
+function draw(t){ while (t.hand.length < HAND && G.deck.length) t.hand.push(G.deck.shift()); }
+
+// ---------- กระดาน (18 หมู่ x 7 คาบ ตามตารางจริง) ----------
+function buildBoard(){
+  let h = '<div></div>';
+  for (let g = 1; g <= 18; g++) h += `<div class="gh">${g}</div>`;
+  for (let p = 1; p <= 7; p++){
+    h += `<div class="ph" style="grid-row:${p + 1};grid-column:1">${p}</div>`;
+    ALL.filter(e => e.period === p).forEach(e => {
+      const pos = `grid-row:${p + 1};grid-column:${e.group + 1}`;
+      h += playable(e) ? `<div class="slot ${e.block}" data-s="${e.s}" style="${pos}"></div>`
+                       : `<div class="slot fixed ${e.block}" style="${pos}"><small>${e.z}</small>${e.s}</div>`;
+    });
+  }
+  $('board').innerHTML = h;
+  $('board').querySelectorAll('.slot[data-s]').forEach(el => {
+    el.ondragover = ev => { if (canAct()){ ev.preventDefault(); el.classList.add('over'); } };
+    el.ondragleave = () => el.classList.remove('over');
+    el.ondrop = ev => { ev.preventDefault(); el.classList.remove('over'); const s = ev.dataTransfer.getData('text/plain'); if (s) place(s, el.dataset.s); };
+    el.onclick = () => { if (picked && canAct()) place(picked, el.dataset.s); };
+  });
+}
+function renderBoard(){
+  $('board').querySelectorAll('.slot[data-s]').forEach(el => {
+    const e = bySym(el.dataset.s), o = G.owner[e.s];
+    el.classList.toggle('own', o !== undefined);
+    el.classList.toggle('ready', o === undefined && !!picked);
+    el.classList.toggle('win', !!(G.winLine && G.winLine.includes(e.s)));
+    el.style.background = o !== undefined ? G.teams[o].color : '';
+    el.innerHTML = o !== undefined ? `<small>${e.z}</small>${e.s}` : (CFG.showZ ? e.z : '');
+  });
+}
+const canAct = () => G && !G.over && !G.waiting && !G.teams[G.turn].bot;
+
+function counts(){ const n = G.teams.map(() => 0); Object.values(G.owner).forEach(o => n[o]++); return n; }
+
+function render(){
+  const t = G.teams[G.turn];
+  const winTxt = {four:'เรียง 4 ชนะ', line:'ครบหมู่/คาบชนะ', most:'ลงเยอะสุดชนะ'}[opt.win];
+  $('turnBar').innerHTML = `<span class="tag"><span class="dot" style="background:${t.color}"></span>ตา${t.name}${t.bot ? ' (บอท)' : ''}</span>
+    <span class="tag">${winTxt}</span><span class="tag">กองเหลือ ${G.deck.length}</span>`;
+  const n = counts();
+  $('scoreBar').innerHTML = G.teams.map((x, i) => `<span class="tag"><span class="dot" style="background:${x.color}"></span>${n[i]}</span>`).join('');
+  renderBoard();
+  $('handTitle').innerHTML = `แผ่นของ<span class="dot" style="background:${t.color};margin-left:6px"></span>${t.name}`;
+  $('handHint').textContent = t.bot ? 'บอทกำลังคิด…' : G.waiting || G.over ? '' : 'ลากแผ่นไปวาง หรือแตะแผ่นแล้วแตะช่อง';
+  const hidden = t.bot;        // ไม่โชว์แผ่นของบอท
+  $('hand').innerHTML = t.hand.length ? t.hand.map(s => {
+    const e = bySym(s);
+    return hidden ? `<div class="tile off"><b>?</b><small>&nbsp;</small></div>`
+      : `<div class="tile ${picked === s ? 'on' : ''} ${canAct() ? '' : 'off'}" draggable="${canAct()}" data-s="${s}"><b>${s}</b><small>${e.th}</small></div>`;
+  }).join('') : '<div class="muted">ไม่มีแผ่นในมือ</div>';
+  $('hand').querySelectorAll('.tile[data-s]').forEach(el => {
+    el.ondragstart = ev => { ev.dataTransfer.setData('text/plain', el.dataset.s); picked = el.dataset.s; };
+    el.onclick = () => { if (!canAct()) return; picked = picked === el.dataset.s ? null : el.dataset.s; render(); };
+  });
+}
+function say(t, k){ $('msg').className = 'msg ' + (k || ''); $('msg').innerHTML = t; }
+function flash(s){
+  const el = $('board').querySelector(`.slot[data-s="${s}"]`);
+  if (el){ el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2500); }
+}
+
+function beginTurn(){
+  const t = G.teams[G.turn];
+  picked = null; G.waiting = false;
+  $('nextRow').classList.add('hidden');
+  // มือว่างและกองหมด -> ข้ามทีมนี้
+  if (!t.hand.length){
+    if (G.teams.every(x => !x.hand.length)) return finish();
+    return nextTurn();
+  }
+  render();
+  if (t.bot) setTimeout(botMove, 1000);
+}
+
+// วางแผ่น tile ลงช่อง slot
+function place(tile, slot){
+  const t = G.teams[G.turn];
+  const i = t.hand.indexOf(tile);
+  if (i < 0 || G.owner[slot] !== undefined){ if (G.owner[slot] !== undefined && !t.bot) say('ช่องนี้มีแผ่นแล้ว', 'bad'); return; }
+  t.hand.splice(i, 1);                      // ลงแล้วแผ่นหายจากมือ
+  const e = bySym(tile), ok = tile === slot;
+  if (ok){
+    G.owner[slot] = G.turn;
+    say(`${t.bot ? 'บอท' : ''}วาง ${e.s} ${e.th} ถูก! (หมู่ ${e.group} คาบ ${e.period})`, t.bot ? 'bad' : 'ok');
+  } else {
+    G.deck.push(tile);                      // ผิด -> กลับไปใต้กอง
+    if (opt.reveal === 'yes'){ say(`${t.bot ? 'บอท' : ''}วาง ${e.s} ผิดช่อง — ${e.th} อยู่หมู่ ${e.group} คาบ ${e.period} (ช่องที่กระพริบ)`, t.bot ? 'ok' : 'bad'); flash(tile); }
+    else say(`${t.bot ? 'บอท' : ''}วาง ${e.s} ผิดช่อง เสียตา`, t.bot ? 'ok' : 'bad');
+  }
+  if (G.turn === 0){ G.stats.total++; if (ok) G.stats.correct++; else G.stats.wrong.push(e.th); }
+  draw(t);
+  picked = null;
+  const win = ok ? checkWin(G.turn, slot) : null;
+  if (win){ G.winLine = win; G.over = true; render(); return setTimeout(() => finish(G.turn), 1500); }
+  if (Object.keys(G.owner).length === CELLS.length) { G.over = true; render(); return setTimeout(() => finish(), 1500); }
+  G.waiting = true;
+  render();
+  if (t.bot || opt.mode === 'bot') setTimeout(nextTurn, t.bot ? 2200 : 1500);
+  else $('nextRow').classList.remove('hidden');
+}
+
+// ---------- เช็คชนะ ----------
+function checkWin(team, sym){
+  const e = bySym(sym), mine = (r, c) => { const x = cellAt(r, c); return x && G.owner[x.s] === team ? x : null; };
+  if (opt.win === 'four'){
+    for (const [dr, dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+      const line = [e];
+      for (const k of [1, -1]){
+        let r = e.r + dr * k, c = e.c + dc * k, x;
+        while ((x = mine(r, c))){ k > 0 ? line.push(x) : line.unshift(x); r += dr * k; c += dc * k; }
+      }
+      if (line.length >= 4) return line.map(x => x.s);
+    }
+  }
+  if (opt.win === 'line'){
+    const col = CELLS.filter(x => x.c === e.c), row = CELLS.filter(x => x.r === e.r);
+    // นับเฉพาะแนวที่มีอย่างน้อย 3 ช่อง (คาบ 1 มีแค่ H กับ He ไม่นับ)
+    if (col.length >= 3 && col.every(x => G.owner[x.s] === team)) return col.map(x => x.s);
+    if (row.length >= 3 && row.every(x => G.owner[x.s] === team)) return row.map(x => x.s);
+  }
+  return null;
+}
+
+function nextTurn(){
+  G.turn = (G.turn + 1) % G.teams.length;
+  beginTurn();
+}
+$('btnNext').onclick = nextTurn;
+
+// ---------- บอท ----------
+function botMove(){
+  const t = G.teams[G.turn];
+  const smart = Math.random() < CFG.bot;
+  // ถ้ามีแผ่นที่วางแล้วชนะเลย เลือกแผ่นนั้นก่อน
+  let tile = t.hand.find(s => { G.owner[s] = G.turn; const w = checkWin(G.turn, s); delete G.owner[s]; return w; }) || t.hand[Math.floor(Math.random() * t.hand.length)];
+  let slot = tile;
+  if (!smart){
+    const empty = CELLS.filter(x => G.owner[x.s] === undefined && x.s !== tile);
+    if (empty.length) slot = empty[Math.floor(Math.random() * empty.length)].s;
+  }
+  place(tile, slot);
+}
+
+// ---------- จบ ----------
+function finish(winner){
+  G.over = true;
+  const n = counts();
+  if (winner === undefined){
+    const best = Math.max(...n);
+    const tops = n.map((x, i) => x === best ? i : -1).filter(i => i >= 0);
+    winner = tops.length === 1 ? tops[0] : null;
+  }
+  saveResult({gameId:'chem-connect', score:n[0], correct:G.stats.correct, total:G.stats.total, wrong:G.stats.wrong});
+  const how = G.winLine ? (opt.win === 'four' ? 'เรียงครบ 4 ช่อง!' : 'ยึดได้ครบทั้งแนว!') : 'นับจำนวนช่อง';
+  $('resultBox').innerHTML = `<h2>${winner === null ? 'เสมอ!' : `${G.teams[winner].name}ชนะ — ${how}`}</h2>
+    <table><tr><th>ทีม</th><th>ช่องที่ยึดได้</th></tr>` +
+    G.teams.map((t, i) => `<tr><td><span class="dot" style="background:${t.color}"></span>${t.name}${t.bot ? ' (บอท)' : ''}</td><td>${n[i]}</td></tr>`).join('') + '</table>' +
+    `<div class="muted" style="margin-top:12px">${G.teams[0].name}วางถูก ${G.stats.correct}/${G.stats.total}` +
+    (G.stats.wrong.length ? ` · ควรทบทวน: ${[...new Set(G.stats.wrong)].join(', ')}` : '') + '</div>';
+  show('s-result');
+}
+
+$('btnStart').onclick = startGame;
+$('btnReplay').onclick = () => show('s-intro');
+</script>
+</body>
+</html>

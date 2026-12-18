@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero Charge — ด่านประจุศูนย์</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+/* ============================================================
+   Zero Charge (ด่านประจุศูนย์) — ธีม Shelter: บังเกอร์ใต้ดินยุคล่มสลาย
+   โต๊ะ = ประตูห้องนิรภัยวางราบ · ผู้เล่นนั่งรอบวงรี · ไพ่ในมือเป็นพัดด้านล่าง · แถบคำสั่ง = จอเทอร์มินัลเขียว
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,700;1,800&family=VT323&display=swap');
+body.shelter{
+  --night:#0E1826; --bunker:#1B2B40; --outline:#141B24;
+  --steel:#7D8A99; --steel-dark:#4A5563; --steel-light:#B8C2CC;
+  --vault:#F2C230; --vault-dark:#A97C0F; --paper:#F1EAD5; --rust:#A0522D;
+  --crt:#7CF59A; --crt-dim:#93CFA4; --crt-bg:#08140D;
+  --accent:var(--vault); --accent-dark:var(--vault-dark); --accent-ink:#7A5A0A; --accent-soft:#FBEBB5;
+  color:var(--ink);
+  background-color:var(--night);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(242,194,48,.20), transparent 70%),
+    radial-gradient(ellipse 80% 60% at 50% 55%, rgba(60,120,200,.22), transparent 70%),
+    radial-gradient(rgba(255,255,255,.05) 1.5px, transparent 2px),
+    linear-gradient(180deg, #13223A, #0B1320);
+  background-size:auto, auto, 34px 34px, auto;
+}
+html:has(body.shelter){background:#0B1320}
+body.shelter .wrap{max-width:1400px;background:transparent;box-shadow:none;padding:6px 10px 30px}
+body.shelter .wrap::before{display:none}
+body.shelter a{color:var(--vault)}
+body.shelter .muted{color:var(--muted)}
+
+/* ปุ่มสไตล์การ์ตูนหนาๆ */
+body.shelter button, body.shelter .btn{background:var(--vault);color:var(--outline);border:3px solid var(--outline);box-shadow:0 4px 0 var(--outline);font-family:'Kanit',var(--font-head);font-weight:500}
+body.shelter button:active:not(:disabled), body.shelter .btn:active{box-shadow:0 1px 0 var(--outline)}
+body.shelter button.ghost, body.shelter .btn.ghost{background:var(--paper);box-shadow:0 4px 0 var(--outline)}
+body.shelter button:disabled{opacity:.4;box-shadow:none}
+body.shelter .panel{background:var(--paper);border:3px solid var(--outline);border-radius:14px;box-shadow:0 6px 0 var(--outline)}
+body.shelter .tag{background:var(--bunker);color:#DCE4EC;border:2px solid #34465E}
+body.shelter .step .n{background:var(--vault);color:var(--outline);border:2px solid var(--outline);box-shadow:none}
+
+/* หัวจอ */
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.hud .back{font:500 14px 'Kanit'}
+.plate{display:flex;align-items:baseline;gap:10px;background:var(--vault);border:3px solid var(--outline);border-radius:10px;padding:2px 16px 4px;box-shadow:0 4px 0 var(--outline);transform:rotate(-1deg)}
+.plate b{font:italic 800 26px/1.1 'Kanit';color:var(--outline);letter-spacing:1px}
+.plate span{font:500 14px 'Kanit';color:#5A430A}
+body:not(.playing) .plate{padding:6px 22px 8px}
+body:not(.playing) .plate b{font-size:40px}
+body:not(.playing) .plate span{font-size:18px}
+
+/* ไพ่ไอออน */
+.ion{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:60px;height:84px;padding:0 6px;border-radius:9px;border:3px solid var(--outline);font:600 19px var(--font-body);user-select:none;background:#fff;color:var(--outline);box-shadow:0 4px 0 rgba(0,0,0,.35), inset 0 -6px 0 rgba(0,0,0,.06)}
+.ion small{font-size:10px;font-weight:400}
+.ion.p{background:#FFD9DF;color:#7A2440}
+.ion.n{background:#CDEBF7;color:#14506A}
+.ion.h{background:var(--paper)}
+.ion.back{background:radial-gradient(circle at 50% 50%, var(--bunker) 0 26%, var(--vault) 26% 33%, var(--bunker) 33%);color:var(--vault);font:400 22px 'VT323',ui-monospace,monospace}
+.ion.mini{min-width:44px;height:58px;font-size:15px;border-width:2px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ไอคอนสาร + ชิป */
+.cicon{display:inline-block;vertical-align:middle;flex:none}
+.comp{display:inline-flex;align-items:center;gap:6px;background:#FFF4CF;border:2px solid var(--outline);border-radius:9px;padding:3px 9px;font-weight:600;font-size:14px;color:var(--outline)}
+.comp.ion1{background:var(--paper)}
+
+/* แถบบอกตา */
+.turninfo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.turninfo .who{display:flex;align-items:center;gap:10px;color:#fff;font:500 20px 'Kanit'}
+.turninfo .who .portrait{width:52px;height:52px}
+.meeple{flex:none}
+
+/* ---------- โต๊ะ: ประตูห้องนิรภัย ---------- */
+.arena{position:relative;height:clamp(500px,62vh,640px);margin-top:4px}
+.door{position:absolute;left:7%;right:7%;top:9%;bottom:0;border-radius:50%;
+  background:repeating-conic-gradient(from 3deg, #8C98A6 0 5deg, #5E6A78 5deg 10deg);
+  box-shadow:0 0 0 4px var(--outline), 0 28px 50px rgba(0,0,0,.6), 0 0 120px rgba(80,150,230,.25)}
+.door::before{content:'';position:absolute;inset:3.2%;border-radius:50%;background:repeating-conic-gradient(var(--vault) 0 5deg, #1A222B 5deg 10deg);box-shadow:0 0 0 3px var(--outline)}
+.door::after{content:'';position:absolute;inset:6.2%;border-radius:50%;box-shadow:0 0 0 3px var(--outline), inset 0 14px 40px rgba(0,0,0,.45);
+  background:radial-gradient(ellipse at 50% 35%, #6B7888, #46525F 65%, #3A4450);
+}
+.door-mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;font:400 min(22vw,260px)/1 'VT323',ui-monospace,monospace;color:rgba(255,255,255,.06);pointer-events:none}
+.door-bolts{position:absolute;inset:9%;border-radius:50%;z-index:1;pointer-events:none;
+  background:radial-gradient(circle at 50% 0%, #9AA6B3 0 7px, transparent 8px), radial-gradient(circle at 50% 100%, #9AA6B3 0 7px, transparent 8px), radial-gradient(circle at 0% 50%, #9AA6B3 0 7px, transparent 8px), radial-gradient(circle at 100% 50%, #9AA6B3 0 7px, transparent 8px)}
+
+/* ที่นั่งผู้เล่น */
+#seats{position:absolute;inset:0;z-index:3;pointer-events:none}
+.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:auto}
+.seat .banner{background:var(--pc);color:#fff;font:500 15px 'Kanit';padding:1px 14px 2px;border:3px solid var(--outline);border-radius:6px;transform:skewX(-8deg);white-space:nowrap;box-shadow:0 3px 0 var(--outline)}
+.seat .row1{display:flex;align-items:flex-end;gap:6px}
+.portrait{position:relative;width:66px;height:66px;border-radius:12px;border:3px solid var(--outline);display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,0) 50%), var(--pc);box-shadow:0 4px 0 var(--outline)}
+.portrait .meeple path{stroke:var(--outline)}
+.portrait .star{position:absolute;top:-12px;right:-12px;font-size:22px;filter:drop-shadow(0 2px 0 var(--outline))}
+.count{position:relative;width:34px;height:46px;border:2px solid var(--outline);border-radius:6px;background:var(--paper);display:flex;align-items:center;justify-content:center;font:400 26px/1 'VT323',ui-monospace,monospace;color:var(--outline);box-shadow:3px -3px 0 -1px var(--paper), 3px -3px 0 1px var(--outline)}
+.seat .stat{background:rgba(14,24,38,.85);color:#DCE4EC;font-size:12px;padding:1px 9px;border-radius:99px;border:1px solid #34465E;white-space:nowrap}
+.seat .chips{display:flex;gap:4px}
+.chip{font:500 11px 'Kanit';padding:1px 8px;border-radius:99px;border:2px solid var(--outline);background:var(--paper);color:var(--outline)}
+.chip.sent{background:#BFF0C9}.chip.debt{background:#FF9C8A}
+
+/* กลางโต๊ะ */
+.center{position:absolute;left:17%;right:17%;top:33%;bottom:9%;z-index:2;display:flex;align-items:center;gap:20px}
+.piles{display:flex;gap:14px;flex:none}
+.pile{display:flex;flex-direction:column;align-items:center;gap:6px;color:#E6ECF2;font:500 13px 'Kanit';text-shadow:0 2px 0 var(--outline)}
+.stack{position:relative;width:66px;height:90px}
+.stack .ion{position:absolute;inset:0;width:66px;height:90px;min-width:0}
+.stack .ion:nth-child(1):not(:last-child){transform:translate(-4px,4px) rotate(-7deg)}
+.stack .ion:nth-child(2):not(:last-child){transform:translate(3px,2px) rotate(5deg)}
+.stack.live .ion:last-child{cursor:pointer;animation:glow 1.3s ease-in-out infinite}
+.stack.picked .ion:last-child{outline:4px solid var(--vault);outline-offset:2px;transform:translateY(-10px)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(242,194,48,0), 0 4px 0 rgba(0,0,0,.35)}50%{box-shadow:0 0 0 8px rgba(242,194,48,.65), 0 4px 0 rgba(0,0,0,.35)}}
+.crates{display:flex;gap:12px;flex-wrap:wrap;flex:1;justify-content:center;align-content:center;min-width:0;max-height:100%;overflow:visible}
+.crate-card{width:170px;display:flex;flex-direction:column;gap:5px}
+.crate-owner{display:flex;align-items:center;gap:5px;color:#fff;font:500 13px 'Kanit';text-shadow:0 2px 0 var(--outline)}
+.crate{position:relative;min-height:62px;border-radius:7px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:3px solid var(--outline);
+  background:repeating-linear-gradient(180deg, #A9773F 0 18px, #85592E 18px 20px);
+  box-shadow:inset 0 0 0 4px var(--pc), 0 5px 0 var(--outline);animation:cratePop .35s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes cratePop{from{transform:scale(.6) translateY(-24px);opacity:0}to{transform:none;opacity:1}}
+.crate::after{content:'';position:absolute;left:-10%;right:-10%;top:50%;height:10px;margin-top:-5px;background:rgba(50,28,10,.45);transform:rotate(-14deg)}
+.crate .paint{position:relative;z-index:1;background:var(--pc);color:#fff;font:italic 800 14px 'Kanit';padding:1px 10px;border:2px solid var(--outline);border-radius:4px}
+.crate.open{background:#E7D3AE;min-height:auto;padding:8px;display:block;animation:none}
+.crate.open::after{display:none}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.slot6{min-height:62px;border:2px dashed #A88D60;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11.5px;padding:3px;background:rgba(255,253,242,.55);color:#8A7550}
+.slot6.full{border:2px solid var(--outline);background:#FFF4CF;font-weight:600;cursor:pointer;color:var(--outline);animation:cratePop .25s both}
+.slot6.single{background:var(--paper)}
+.tagnote{position:relative;background:var(--paper);border:2px solid var(--outline);border-radius:5px;padding:10px 7px 5px;font-size:12px;color:var(--outline);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.tagnote::before{content:'';position:absolute;left:50%;top:-6px;width:40px;height:10px;transform:translateX(-50%);background:var(--steel-dark);border:2px solid var(--outline);border-radius:3px}
+.crate-btns{display:flex;gap:5px}
+.crate-btns button{flex:1;padding:6px 4px;font-size:13.5px}
+.verdict{font-size:12px;background:var(--paper);border:2px solid var(--outline);border-radius:6px;padding:5px 7px;color:var(--outline)}
+.verdict.ok{color:#1F6E40}.verdict.bad{color:var(--err)}
+.stamp{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);font:italic 800 21px/1 'Kanit';padding:4px 11px;border:4px solid currentColor;border-radius:8px;background:rgba(255,253,242,.92);letter-spacing:1px;white-space:nowrap}
+.stamp.pass{color:#1F7A45}.stamp.seize{color:#C0321F}.stamp.wrong{color:#2559B5}.stamp.fooled{color:#7A3FA0}
+.stamp.hit{animation:stampIn .35s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampIn{from{transform:translate(-50%,-50%) rotate(-12deg) scale(2.4);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}}
+.felt-empty{color:#C9D3DD;font:500 15px 'Kanit';text-shadow:0 2px 0 var(--outline)}
+
+
+.crate-card.pickable{cursor:pointer;border-radius:10px;padding:3px;margin:-3px;transition:transform .12s}
+.crate-card.pickable:hover{transform:translateY(-3px)}
+.crate-card.focus{outline:4px solid var(--vault);outline-offset:2px;background:rgba(242,194,48,.18)}
+.cratelist{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.cratelist button{text-align:left;padding:6px 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+body.shelter .term .cratelist button.on{background:var(--vault);color:var(--outline);border-color:var(--outline)}
+.cratelist .dot{width:12px;height:12px;border-radius:99px;border:2px solid var(--outline);flex:none}
+
+/* กรอบสารตามความหายาก · ไอออนเดี่ยวไม่มีกรอบ · ทอง = ตลาดโลกรับรอง */
+.comp{border-color:var(--tc,var(--outline));box-shadow:0 0 0 1px var(--outline), inset 0 0 0 1px rgba(255,255,255,.6)}
+.comp.ion1{border-color:transparent;box-shadow:none;background:rgba(241,234,213,.9)}
+.comp.cert{background:linear-gradient(135deg,#FFF6C8,#F7D266 55%,#FFF1B0);border-color:#C9961A;box-shadow:0 0 0 1px var(--outline), 0 0 10px rgba(242,194,48,.7)}
+.comp .seal{font:400 15px/1 'VT323',ui-monospace,monospace;background:#C9961A;color:#fff;border-radius:99px;padding:1px 5px;border:1px solid var(--outline)}
+.slot6.full{border-color:var(--tc,var(--outline))!important;border-width:3px!important}
+.slot6.single{border-color:transparent!important}
+.iou{background:#FFD3C9;color:#7A1E10;border:2px solid var(--outline);border-radius:6px;padding:2px 8px;font:500 11.5px/1.35 'Kanit';transform:rotate(-2deg);box-shadow:0 2px 0 var(--outline);text-align:center}
+.iou.mine{transform:none;margin-top:8px;text-align:left;font-size:12.5px}
+.iou.mine div{font-weight:400;font-size:11px}
+.vaultcards{max-height:104px;overflow:auto;scrollbar-width:thin;gap:4px!important}
+.vaultcards .comp{font-size:11.5px!important;padding:1px 6px!important;gap:3px}
+.vaultcards .cicon{width:15px;height:15px}
+.legend{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;margin-top:6px}
+.legend span{border:2px solid var(--c);border-radius:6px;padding:0 5px;background:#fff}
+.shuffle-in .ion{animation:cratePop .3s both}
+.handoff{background:#13301F;border:2px dashed var(--crt);border-radius:8px;padding:6px 10px;margin:10px 0 6px;color:#E9FFEE}
+.reveal{margin-top:8px}
+.reveal .ion{opacity:.45;animation:flipIn .45s both}
+.reveal .ion.taken{opacity:1;outline:3px solid #FF8C7A;outline-offset:1px}
+@keyframes flipIn{from{transform:rotateY(90deg)}to{transform:none}}
+.illegal-chip{display:inline-block;background:#C0321F;color:#fff;border:2px solid var(--outline);border-radius:99px;padding:2px 12px;font:500 14px 'Kanit';box-shadow:0 3px 0 var(--outline);animation:popIn .4s both}
+.illegal-chip sup,.illegal-note sup{font-size:.65em}
+.illegal-note{display:inline-block;margin-top:14px;background:#C0321F;color:#fff;border:3px solid var(--outline);border-radius:10px;padding:8px 18px;font:500 18px 'Kanit';box-shadow:0 4px 0 var(--outline)}
+.ion .ill{position:absolute;top:-9px;right:-9px;font-size:16px;line-height:1;filter:drop-shadow(0 1px 0 var(--outline))}
+.ion.illegal{box-shadow:0 0 0 3px #C0321F, 0 4px 0 rgba(0,0,0,.35)}
+.cards .ion.illegal,.reveal .ion.illegal{position:relative}
+.slot6.illegal{background:repeating-linear-gradient(45deg,#FFE3DE 0 8px,#FFF4F2 8px 16px)!important;box-shadow:inset 0 0 0 2px #C0321F}
+/* ---------- แถวล่าง ---------- */
+.dock{display:grid;grid-template-columns:230px 1fr 250px;gap:16px;margin-top:10px;align-items:end}
+.recipebtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px!important;padding:12px!important}
+.recipe-lock{background:var(--bunker);border:2px dashed #34465E;border-radius:10px;padding:10px;color:#9FB0C2;font-size:13px;text-align:center}
+.sidecard{background:var(--paper);border:3px solid var(--outline);border-radius:10px;padding:9px 10px;box-shadow:0 5px 0 var(--outline);margin-top:12px;color:var(--outline)}
+.sidecard h3{font:500 15px 'Kanit';margin:0 0 4px;display:flex;justify-content:space-between;align-items:center}
+.mrow{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;border-top:1px dashed #CDBF9C}
+.mrow:first-of-type{border-top:none}
+.mrow .st{color:#B07D0C;font-size:10px;min-width:54px;letter-spacing:-1px}
+.mrow .pt{margin-left:auto;font:400 20px/1 'VT323',ui-monospace,monospace}
+.handzone{text-align:center}
+.handzone .label{display:inline-block;font:500 14px 'Kanit';color:#E6ECF2;background:rgba(14,24,38,.8);padding:2px 14px;border-radius:99px;border:1px solid #34465E}
+.fan{display:flex;justify-content:center;align-items:flex-end;padding:22px 10px 8px;min-height:130px}
+.fan .ion{min-width:70px;height:98px;font-size:21px;margin:0 -7px;transform-origin:50% 130%;transition:transform .14s;cursor:pointer;position:relative}
+.fan .ion:hover{z-index:5}
+.fan .ion.sel{z-index:4;outline:4px solid var(--vault);outline-offset:1px}
+.fan.locked .ion{cursor:default}
+.fan.many .ion{min-width:52px!important;padding:0 3px}
+.fan.wrap{flex-wrap:wrap;row-gap:6px;padding-top:12px;align-content:flex-start;align-items:flex-start}
+.fan.wrap .ion{height:64px!important;font-size:15px!important}
+.fan .ion.mini{min-width:44px;height:60px;font-size:16px;margin:0 -4px}
+.vaultbox{position:relative;background:linear-gradient(180deg,#6E7B8A,#4A5563);border:3px solid var(--outline);border-radius:12px;padding:10px 12px 12px;color:#fff;box-shadow:0 5px 0 var(--outline), inset 0 0 0 4px var(--pc,#7D8A99)}
+.vaultbox h3{font:500 15px 'Kanit';margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;text-shadow:0 2px 0 var(--outline)}
+.vaultbox h3 b{font:400 30px/1 'VT323',ui-monospace,monospace;color:var(--vault)}
+.vaultbox .cards{gap:5px}
+.vaultbox .comp{font-size:12.5px;padding:2px 7px}
+body.shelter .vaultbox .muted{color:#E6ECF2}
+
+/* ---------- จอเทอร์มินัล (แถบคำสั่ง + ป๊อปอัปสูตร) ---------- */
+.term{position:relative;background:var(--crt-bg);color:#C9F7D4;border:3px solid var(--outline);border-radius:14px;padding:16px 18px;
+  box-shadow:0 0 0 6px #4A5563, 0 0 0 9px var(--outline), 0 12px 0 6px rgba(0,0,0,.35), inset 0 0 40px rgba(124,245,154,.08);
+  background-image:repeating-linear-gradient(0deg, rgba(124,245,154,.045) 0 1px, transparent 1px 3px)}
+.action{margin-top:24px}
+.term h2{color:var(--crt);font:500 19px 'Kanit';margin:0 0 4px;text-shadow:0 0 8px rgba(124,245,154,.55)}
+body.shelter .term .muted{color:var(--crt-dim)}
+.term b{color:#E9FFEE}
+.term .msg{min-height:20px;margin:6px 0;font-size:14px}
+.term .msg.ok{color:var(--crt)}.term .msg.bad,.term .err{color:#FF8C7A}
+body.shelter .term button.ghost{background:transparent;color:var(--crt);border-color:var(--crt);box-shadow:0 3px 0 #2E6B42}
+.term select,.term input{background:#0E2016;color:#DFFBE6;border:2px solid #2E6B42}
+.term .tagnote b{color:var(--outline)}
+.term .comp b,.term .order b,.term .order{color:var(--outline)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btnrow .grow{flex:1}
+.mfline{display:flex;align-items:center;gap:8px;background:#0F2418;border:1px solid #2E6B42;border-radius:8px;padding:6px 8px;margin-top:6px;font-size:14px}
+.mfline .grow{flex:1;min-width:0}
+.mfline button{padding:3px 10px;font-size:14px}
+.mfline .cicon{background:var(--paper);border-radius:6px;padding:2px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{padding:5px 12px}
+.pick button.on{background:var(--vault);color:var(--outline)}
+.pick button.has{box-shadow:0 0 0 3px var(--vault)}
+.market{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.order{border:2px solid var(--outline);border-radius:4px;padding:16px 6px 8px;text-align:center;background:var(--paper);font-size:12.5px;position:relative}
+.order:nth-child(odd){transform:rotate(-1.2deg)}.order:nth-child(even){transform:rotate(1deg)}
+.order::before{content:'';position:absolute;top:5px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:99px;background:var(--rust)}
+.order b{display:block;font-size:15px;margin:2px 0}
+.order .stars{color:#B07D0C}
+.order small{color:var(--muted)}
+
+/* ป๊อปอัปการ์ดสูตร */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,10,18,.78);display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .15s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{width:min(920px,100%);max-height:86vh;display:flex;flex-direction:column;animation:popIn .25s cubic-bezier(.2,1.4,.4,1)}
+@keyframes popIn{from{transform:scale(.85)}to{transform:none}}
+.modal-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.modal-head h2{margin:0}
+.modal-head input{flex:1;min-width:200px;font-size:16px}
+.modal-body{overflow:auto;padding-right:4px}
+.tier{margin:10px 0 4px;color:var(--vault);font-size:14px}
+.recipe-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.recipe-list .r-ions{font:400 19px/1 'VT323',ui-monospace,monospace;color:var(--crt);letter-spacing:.5px}
+.recipe-list .r-ions sub{font-size:.7em}
+
+/* หน้าส่งเครื่อง */
+.passbox{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 10px 40px;color:#fff}
+.mini-door{position:relative;width:200px;height:200px;border-radius:50%;margin-bottom:18px;
+  background:repeating-conic-gradient(#8C98A6 0 6deg, #5E6A78 6deg 12deg);box-shadow:0 0 0 4px var(--outline), 0 0 80px rgba(242,194,48,.35);
+  display:flex;align-items:center;justify-content:center;animation:spinIn .7s cubic-bezier(.2,1.2,.4,1)}
+.mini-door::before{content:'';position:absolute;inset:7%;border-radius:50%;background:repeating-conic-gradient(var(--vault) 0 6deg, #1A222B 6deg 12deg);box-shadow:0 0 0 3px var(--outline)}
+.mini-door::after{content:'';position:absolute;inset:14%;border-radius:50%;background:radial-gradient(ellipse at 50% 35%, #6B7888, #3A4450);box-shadow:0 0 0 3px var(--outline)}
+.mini-door .meeple{position:relative;z-index:1}
+@keyframes spinIn{from{transform:rotate(-120deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.passbox .big2{font:italic 800 32px 'Kanit';color:var(--vault);text-shadow:0 3px 0 var(--outline)}
+.passbox .muted{color:#AFC0D2}
+.news{background:var(--vault);color:var(--outline);border:3px solid var(--outline);border-radius:8px;padding:10px 16px;margin:16px auto 0;max-width:540px;font-weight:600;box-shadow:0 4px 0 var(--outline);animation:popIn .4s cubic-bezier(.2,1.6,.4,1) both}
+.namegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:8px}
+.namegrid div{display:flex;align-items:center;gap:6px}
+
+
+/* ปุ่มการ์ดสูตรอยู่แถวบน */
+.turninfo .recipebtn{width:auto;padding:6px 14px!important;font-size:15px!important}
+.turninfo .recipe-lock{padding:4px 12px;font-size:12px}
+.dock .sidecard{margin-top:0}
+
+/* ---------- จอเดียวจบ ไม่ต้องเลื่อน (จอคอม/โปรเจกเตอร์) ---------- */
+@media (min-width:901px){
+  html:has(body.intable), body.intable{height:100%;overflow:hidden}
+  body.intable{padding:8px 12px}
+  body.intable .wrap{height:100%;display:flex;flex-direction:column;padding:0 4px;max-width:1920px}
+  body.intable .hud{margin-bottom:4px}
+  body.intable .plate b{font-size:21px}
+  body.intable #s-table{flex:1;min-height:0;display:grid;gap:8px 18px;
+    grid-template-columns:minmax(0,1fr) clamp(320px,27vw,420px);
+    grid-template-rows:auto minmax(0,1fr) auto}
+  body.intable .turninfo{grid-column:1;grid-row:1}
+  body.intable .turninfo .who{font-size:18px}
+  body.intable .turninfo .who .portrait{width:40px;height:40px}
+  body.intable .arena{grid-column:1;grid-row:2;height:auto;min-height:0;margin:0}
+  body.intable .dock{grid-column:1;grid-row:3;margin:0;grid-template-columns:200px minmax(0,1fr) 290px}
+  body.intable .action{grid-column:2;grid-row:1/4;margin:6px 6px 10px;overflow-y:auto;min-height:0}
+  body.intable .center{overflow:auto;scrollbar-width:thin}
+  body.intable .door{top:12%}
+  body.intable .portrait{width:54px;height:54px}
+  body.intable .seat .banner{font-size:13px}
+  body.intable .count{width:30px;height:40px;font-size:22px}
+  body.intable .mrow{padding:1px 0;font-size:12px}
+  body.intable .fan{height:120px;min-height:0;padding:18px 6px 4px;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
+  body.intable .fan .ion{min-width:60px;height:86px;font-size:18px;margin:0 -8px}
+  body.intable .market{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  body.intable .tagnote{font-size:11px;padding:8px 6px 4px}
+  body.intable .center{left:12%;right:12%;top:34%;bottom:5%;gap:12px}
+  body.intable .stack,body.intable .stack .ion{width:54px;height:74px}
+  body.intable .piles{gap:10px}
+  body.intable .crates{gap:8px 10px}
+  body.intable .crate-card{width:118px;gap:3px}
+  body.intable .crate-card:has(.crate.open){width:250px}
+  body.intable .crate-owner{font-size:12px}
+  body.intable .crate{min-height:40px}
+  body.intable .crate .paint{font-size:12px;padding:0 8px}
+  body.intable .stamp{font-size:16px;padding:3px 8px;border-width:3px}
+  body.intable .crate-btns button{padding:4px 2px;font-size:12.5px;border-width:2px}
+  body.intable .verdict{font-size:11px;padding:4px 6px}
+  body.intable .slot6{min-height:54px;font-size:10.5px}
+}
+@media (min-width:901px) and (max-height:760px){
+  body.intable .fan .ion{min-width:52px;height:74px;font-size:16px}
+  body.intable .fan{height:104px}
+  body.intable .fan.wrap .ion{height:52px!important;font-size:13px!important}
+  body.intable .crate{min-height:48px}
+  body.intable .slot6{min-height:50px}
+}
+
+/* จอใหญ่ (≥1600×860): ขยายของบนโต๊ะ */
+@media (min-width:1600px) and (min-height:860px){
+  body.intable .plate b{font-size:24px}
+  body.intable .portrait{width:68px;height:68px}
+  body.intable .seat .banner{font-size:16px}
+  body.intable .count{width:38px;height:52px;font-size:28px}
+  body.intable .seat .stat{font-size:14px}
+  body.intable .stack,body.intable .stack .ion{width:76px;height:104px}
+  body.intable .stack .ion{font-size:24px}
+  body.intable .center{left:13%;right:13%;top:32%;gap:20px}
+  body.intable .crate-card{width:170px;gap:5px}
+  body.intable .crate-card:has(.crate.open){width:340px}
+  body.intable .crate-owner{font-size:15px}
+  body.intable .crate{min-height:66px}
+  body.intable .crate .paint{font-size:16px;padding:1px 12px}
+  body.intable .stamp{font-size:22px;padding:4px 12px;border-width:4px}
+  body.intable .tagnote{font-size:13.5px;padding:11px 8px 6px}
+  body.intable .slot6{min-height:76px;font-size:13px}
+  body.intable .slot6 .cicon{width:34px;height:34px}
+  body.intable .fan{height:156px}
+  body.intable .fan .ion{min-width:82px;height:116px;font-size:24px;margin:0 -12px}
+  body.intable .fan .ion small{font-size:12px}
+  body.intable .fan .ion.mini{min-width:58px;height:80px;font-size:20px}
+  body.intable .mrow{font-size:15px;padding:3px 0}
+  body.intable .mrow .pt{font-size:24px}
+  body.intable .sidecard h3,body.intable .vaultbox h3{font-size:17px}
+  body.intable .dock{grid-template-columns:270px minmax(0,1fr) 360px}
+  body.intable .vaultcards .comp{font-size:13.5px!important;padding:2px 8px!important}
+  body.intable .vaultcards .cicon{width:20px;height:20px}
+  body.intable .term{font-size:16px}
+  body.intable .term h2{font-size:22px}
+  body.intable .term .comp{font-size:16px;padding:5px 12px}
+  body.intable #s-table{grid-template-columns:minmax(0,1fr) clamp(380px,24vw,460px)}
+}
+@media (max-width:900px){
+  .arena{height:auto;display:flex;flex-direction:column;gap:12px}
+  .door{display:none}
+  #seats{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+  .seat{position:static;transform:none}
+  .center{position:static;flex-wrap:wrap;justify-content:center;background:#46525F;border:3px solid var(--outline);border-radius:22px;padding:16px}
+  .dock{grid-template-columns:1fr}
+  .market{grid-template-columns:repeat(2,1fr)}
+  .crate-card{width:100%!important;max-width:320px}
+}
+</style>
+</head>
+<body class="shelter">
+<div class="wrap">
+  <div class="hud">
+    <a class="back" href="../subject.html?s=chem">← เคมี</a>
+    <div class="plate"><b>Zero Charge</b><span>ด่านประจุศูนย์</span></div>
+    <span class="tag" id="playerTag"></span>
+  </div>
+
+  <!-- ตั้งค่า -->
+  <section id="s-setup">
+    <div class="panel">
+      <h2>เรื่องย่อ</h2>
+      <div class="muted">โลกล่มสลาย แต่ละคนคือหัวหน้าบังเกอร์ใต้ดิน ต้องขนสารเคมีผ่านด่านเข้า<b>คลัง</b>ของตัวเอง ผลัดกันเป็น<b>นายอำเภอ</b>เฝ้าด่าน · โกหกได้ แต่ถ้าโดนตรวจเจอ ของจะถูกยึด</div>
+      <div class="step"><span class="n">1</span><div><b>พ่อค้า:</b> ทิ้งไพ่ก่อน แล้วจั่วคืนให้ครบ 8 (กองจั่ว หรือใบบนสุดของกองทิ้ง) → ใช้เครื่องผสมทำสาร → ใส่ลัง (ไม่เกิน 6 ช่อง สาร 1 ตัว = 1 ช่อง) → กรอกใบแจ้ง (สารได้หลายชนิด + ไอออนเดี่ยวไม่เกิน 3)</div></div>
+      <div class="step"><span class="n">2</span><div><b>นายอำเภอ:</b> เห็นแค่ลังกับใบแจ้ง เลือกปล่อยหรือตรวจ · เจอโกหก = ส่วนที่แจ้งจริงรอด (แต่ไอออนเดี่ยวส่งเกินที่แจ้ง = ผิดทั้งหมด) ส่วนที่โกหกแตกเป็นไอออน เจ้าของลังเรียง/สุ่มแล้วคว่ำ นายอำเภอจิ้มเลือกแล้วหงายดู (สาร = ไพ่ ÷ 2 ปัดขึ้น · ไอออนเดี่ยว = 1) ที่เหลือเข้าคลังเจ้าของ · ตรวจคนพูดจริง = จ่าย 2 เท่าของไพ่ในลัง (เจ้าของลังเลือกคว่ำจากคลังนายอำเภอ สารแตก ไม่พอติดหนี้)</div></div>
+      <div class="step"><span class="n">3</span><div><b>ตาถัดไปของนายอำเภอ:</b> ทิ้ง/จั่วตามปกติ แล้วเอาของยึด + ไพ่ในมือ + ไอออนเดี่ยวในคลัง ผสมขาย<b>ตลาดโลก</b> (ไพ่ × 3) ก่อนจัดลัง</div></div>
+      <div class="muted">แต้ม: ไอออนเดี่ยวในคลังใบละ 1 · สารในคลัง ไพ่ × 2 · ขายตลาดโลก = ได้สาร<b>กรอบทอง</b>เข้าคลัง นับ ไพ่ × 3 · สีกรอบสารบอกความหายาก (เขียว → ฟ้า → ม่วง → ส้ม → ชมพู) · หนี้ทบไปจนจ่ายหมด ค้างตอนจบหักใบละ 1 แต้มให้เจ้าหนี้ · รอบสุดท้ายจัดสารใหม่ได้ (ยกเว้นสารทอง) ไพ่ในมือที่ผสมไม่ได้ไม่นับ · ทุกรอบสุ่ม<b>ไอออนผิดกฎหมาย</b> (ตั้งจำนวนได้) ถ้าโดนตรวจเจอ ไม่ว่าเดี่ยวหรืออยู่ในสาร ยึดแม้แจ้งตรง แต่ขายตลาดโลกได้ · ใครจั่วได้การ์ดรีเซ็ต ตลาดโลกเปลี่ยนใหม่และทุกคนจะได้รับแจ้ง</div>
+    </div>
+    <div class="panel">
+      <h2>ตั้งค่า</h2>
+      <label>จำนวนผู้เล่น (3–7) · แต่ละคนมีสีประจำตัว</label>
+      <div class="row"><button class="ghost" id="pMinus">−</button><b id="pCount">4</b><button class="ghost" id="pPlus">+</button></div>
+      <div id="names" class="namegrid"></div>
+      <label>ทุกคนได้เป็นนายอำเภอกี่ครั้ง</label>
+      <div class="row"><button class="ghost" id="rMinus">−</button><b id="rCount">2</b><button class="ghost" id="rPlus">+</button></div>
+      <label>ไอออนผิดกฎหมายต่อรอบ (สุ่มใหม่ทุกรอบ · 0 = ไม่มี)</label>
+      <div class="row"><button class="ghost" id="iMinus">−</button><b id="iCount">1</b><button class="ghost" id="iPlus">+</button></div>
+      <div class="spread" style="margin-top:14px"><span class="tag" id="settingTag"></span><button id="btnStart">เริ่มเกม</button></div>
+    </div>
+  </section>
+
+  <!-- ส่งเครื่อง -->
+  <section id="s-pass" class="hidden">
+    <div class="passbox">
+      <div class="mini-door" id="passDoor"></div>
+      <div class="big2" id="passTitle"></div>
+      <div class="muted" id="passSub"></div>
+      <div id="passNews"></div>
+      <div style="margin-top:20px"><button data-act="ready">พร้อมแล้ว</button></div>
+    </div>
+  </section>
+
+  <!-- โต๊ะเกม -->
+  <section id="s-table" class="hidden">
+    <div class="turninfo"><div class="who" id="whoBar"></div><div class="row" style="gap:8px"><div id="recipeCard"></div><div id="roundBar"></div></div></div>
+    <div class="arena">
+      <div class="door"><div class="door-bolts"></div><div class="door-mark">±0</div></div>
+      <div id="seats"></div>
+      <div class="center">
+        <div class="piles">
+          <div class="pile"><div class="stack" id="discardStack"></div><span>กองทิ้ง</span></div>
+          <div class="pile"><div class="stack" id="deckStack"></div><span id="deckLabel">กองจั่ว</span></div>
+        </div>
+        <div class="crates" id="crates"></div>
+      </div>
+    </div>
+    <div class="dock">
+      <div class="sidecard" id="marketCard"></div>
+      <div class="handzone"><div class="label" id="handLabel"></div><div class="fan" id="hand"></div></div>
+      <div class="vaultbox" id="vaultBox"></div>
+    </div>
+    <div class="action term" id="action"></div>
+  </section>
+
+  <!-- ผล -->
+  <section id="s-result" class="hidden">
+    <div class="panel" id="resultBox"></div>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button data-act="replay">เล่นอีกรอบ</button>
+      <a class="btn ghost" href="../subject.html?s=chem">เลือกเกมอื่น</a>
+    </div>
+  </section>
+</div>
+
+<!-- ป๊อปอัปการ์ดสูตร (ระดับง่ายเท่านั้น) -->
+<div class="modal hidden" id="recipeModal" role="dialog" aria-modal="true" aria-labelledby="recipeTitle">
+  <div class="modal-box term">
+    <div class="modal-head">
+      <h2 id="recipeTitle">📖 การ์ดสูตร</h2>
+      <input id="recipeSearch" type="search" placeholder="ค้นหา เช่น CaCO3, ปูนขาว, ซัลเฟต, Mg" autocomplete="off">
+      <button class="ghost" data-act="recipe">ปิด ✕</button>
+    </div>
+    <div class="modal-body" id="recipeList"></div>
+  </div>
+</div>
+<script src="../shared/core.js"></script>
+<script src="../shared/howto.js"></script>
+<script src="../shared/tours.js"></script>
+<script>
+// ============================================================
+// ข้อมูลไอออนและสาร
+// ============================================================
+const IONS = {
+  Na:{s:'Na',c:1,th:'โซเดียม'}, K:{s:'K',c:1,th:'โพแทสเซียม'}, NH4:{s:'NH<sub>4</sub>',c:1,th:'แอมโมเนียม',poly:1},
+  Mg:{s:'Mg',c:2,th:'แมกนีเซียม'}, Ca:{s:'Ca',c:2,th:'แคลเซียม'}, Al:{s:'Al',c:3,th:'อะลูมิเนียม'},
+  Cl:{s:'Cl',c:-1,th:'คลอไรด์'}, OH:{s:'OH',c:-1,th:'ไฮดรอกไซด์',poly:1}, NO3:{s:'NO<sub>3</sub>',c:-1,th:'ไนเตรต',poly:1},
+  O:{s:'O',c:-2,th:'ออกไซด์'}, SO4:{s:'SO<sub>4</sub>',c:-2,th:'ซัลเฟต',poly:1}, CO3:{s:'CO<sub>3</sub>',c:-2,th:'คาร์บอเนต',poly:1},
+  PO4:{s:'PO<sub>4</sub>',c:-3,th:'ฟอสเฟต',poly:1},
+};
+const CATS = Object.keys(IONS).filter(k => IONS[k].c > 0), ANS = Object.keys(IONS).filter(k => IONS[k].c < 0);
+const COPIES = 21, RESETS = 4, HAND = 8, BOX = 6, MAX_SINGLE = 3;
+const NOT_REAL = new Set(['NH4_O', 'Al_CO3']);   // สารที่ไม่มีอยู่จริง ตัดออก
+const gcd = (a,b) => b ? gcd(b, a % b) : a;
+const chargeTxt = c => (Math.abs(c) > 1 ? Math.abs(c) : '') + (c > 0 ? '+' : '−');
+function part(k, n){ const i = IONS[k]; return n === 1 ? i.s : i.poly ? `(${i.s})<sub>${n}</sub>` : `${i.s}<sub>${n}</sub>`; }
+
+const COMPS = [];
+CATS.forEach(cat => ANS.forEach(an => {
+  const key = cat + '_' + an; if (NOT_REAL.has(key)) return;
+  const a = IONS[cat].c, b = -IONS[an].c, g = gcd(a, b), nc = b / g, na = a / g, cards = nc + na;
+  const tier = cards === 2 ? 1 : cards === 3 ? 2 : cards === 4 ? 3 : an === 'PO4' ? 5 : 4;
+  COMPS.push({key, cat, an, nc, na, cards, tier, name: IONS[cat].th + IONS[an].th, f: part(cat, nc) + part(an, na)});
+}));
+// ชื่อที่ใช้ในชีวิตประจำวัน (ไม่มี = ใช้ชื่อทับศัพท์)
+const COMMON = {
+  Na_Cl:'เกลือแกง', Na_OH:'โซดาไฟ', Na_CO3:'โซดาแอช', Na_SO4:'เกลือกลอเบอร์',
+  K_Cl:'เกลือโซเดียมต่ำ', K_OH:'ด่างทำสบู่เหลว', K_NO3:'ดินประสิว', K_CO3:'โพแทช',
+  NH4_Cl:'นวสาร', NH4_OH:'น้ำแอมโมเนีย', NH4_NO3:'ปุ๋ย / แผ่นประคบเย็น', NH4_SO4:'ปุ๋ยนาข้าว 21-0-0', NH4_CO3:'ผงฟูแอมโมเนีย', NH4_PO4:'ปุ๋ยฟอสเฟต',
+  Mg_O:'แมกนีเซีย', Mg_OH:'นมแมกนีเซีย (ยาลดกรด)', Mg_SO4:'ดีเกลือ', Mg_CO3:'ผงชอล์กยิมนาสติก', Mg_Cl:'นิการิ (ทำเต้าหู้)',
+  Ca_O:'ปูนดิบ', Ca_OH:'ปูนขาว', Ca_CO3:'หินปูน / ชอล์ก', Ca_SO4:'ยิปซัม', Ca_Cl:'สารดูดความชื้น', Ca_PO4:'แร่ธาตุในกระดูก', Ca_NO3:'ปุ๋ยแคลเซียม',
+  Al_O:'อะลูมินา (เนื้อทับทิม-ไพลิน)', Al_SO4:'สารส้มทำน้ำใส', Al_OH:'ยาลดกรด',
+};
+COMPS.forEach(c => c.common = COMMON[c.key] || '');
+const cname = c => c.common ? `${c.name} (${c.common})` : c.name;
+const compByKey = k => COMPS.find(c => c.key === k);
+const compIons = c => Array(c.nc).fill(c.cat).concat(Array(c.na).fill(c.an));
+const ionRecipe = c => compIons(c).map(k => IONS[k].s).join(' + ');
+// ไอออนชุดนี้ประกอบเป็นสารอะไร (ต้องเป็นสัดส่วนพอดีเท่านั้น)
+function mixOf(ions){
+  const t = {}; ions.forEach(k => t[k] = (t[k] || 0) + 1);
+  return COMPS.find(c => Object.keys(t).length === 2 && t[c.cat] === c.nc && t[c.an] === c.na) || null;
+}
+
+// ไอคอนสาร (ผง ขวด ขวดอันตราย กระสอบ หิน ขวดยา กระปุก)
+const LOOK = {
+  powder:['Na_Cl','K_Cl','Na_CO3','Na_SO4','K_CO3','NH4_CO3','Mg_O','Ca_O','Mg_CO3','Na_NO3','K_NO3','Na_O','K_O'],
+  bottle:['NH4_OH'], hazard:['Na_OH','K_OH'],
+  sack:['NH4_NO3','NH4_SO4','NH4_PO4','Ca_NO3','K_SO4','Na_PO4','K_PO4'],
+  rock:['Ca_CO3','Ca_SO4','Ca_PO4','Al_O','Mg_PO4','Al_PO4'],
+  medicine:['Mg_OH','Mg_SO4','Al_OH'],
+};
+const lookOf = key => Object.keys(LOOK).find(t => LOOK[t].includes(key)) || 'jar';
+function iconSVG(c, size = 40){
+  const t = lookOf(c.key), st = 'stroke="#2B2620" stroke-width="2" stroke-linejoin="round"';
+  const shapes = {
+    powder:`<path d="M5 33 Q12 18 20 14 Q28 18 35 33 Z" fill="#FFFDF7" ${st}/><circle cx="16" cy="25" r="1.3" fill="#B9AE98"/><circle cx="23" cy="22" r="1.3" fill="#B9AE98"/><circle cx="25" cy="28" r="1.3" fill="#B9AE98"/><path d="M3 34h34" ${st}/>`,
+    bottle:`<path d="M16 5h8v7l4 5v16a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V17l4-5z" fill="#FFFDF7" ${st}/><path d="M13 23h14v10a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2z" fill="#9CCFE6"/>`,
+    hazard:`<path d="M16 5h8v7l4 5v16a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V17l4-5z" fill="#FFFDF7" ${st}/><path d="M20 19l6 10H14z" fill="#F0B232" stroke="#2B2620" stroke-width="1.5"/><path d="M20 22.5v3.2M20 27.4v.1" stroke="#2B2620" stroke-width="1.6" stroke-linecap="round"/>`,
+    sack:`<path d="M11 12 Q20 7 29 12 L33 33 Q20 38 7 33 Z" fill="#E7D3AE" ${st}/><path d="M13 13 Q20 16 27 13" fill="none" ${st}/><path d="M15 25h10" stroke="#8B4A2B" stroke-width="2.2" stroke-linecap="round"/>`,
+    rock: c.key === 'Al_O'
+      ? `<path d="M12 9h16l7 8-15 17L5 17z" fill="#D64534" ${st}/><path d="M5 17h30M12 9l8 25M28 9l-8 25" fill="none" stroke="#2B2620" stroke-width="1.2"/>`
+      : `<path d="M6 30l3-12 9-7 11 3 6 11-4 9H10z" fill="#E9E4DA" ${st}/><path d="M14 21l6 4 7-3" fill="none" stroke="#B9AE98" stroke-width="1.6"/>`,
+    medicine:`<rect x="12" y="5" width="16" height="7" rx="1.5" fill="#D64534" ${st}/><rect x="10" y="12" width="20" height="23" rx="3" fill="#FFFDF7" ${st}/><path d="M20 18v10M15 23h10" stroke="#2E9A5B" stroke-width="3" stroke-linecap="round"/>`,
+    jar:`<path d="M10 9h20v4h-1v19a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V13h-1z" fill="#FFFDF7" ${st}/><rect x="14" y="18" width="12" height="9" rx="1" fill="#E3DAC7" stroke="#2B2620" stroke-width="1.2"/>`,
+  };
+  return `<svg class="cicon" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">${shapes[t]}</svg>`;
+}
+// หมาก (meeple) สีประจำตัวผู้เล่น
+const meeple = (color, size = 30) => `<svg class="meeple" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3a6 6 0 0 1 6 6c0 2-1 3.6-2.4 4.7L35 18c2 .8 2.4 3.6.6 4.8l-6 3.4L33 36H23l-3-6-3 6H7l3.4-9.8-6-3.4c-1.8-1.2-1.4-4 .6-4.8l11.4-4.3A6 6 0 0 1 14 9a6 6 0 0 1 6-6z" fill="${color}" stroke="#2B2620" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const portrait = (p, size = 44, star = false) => `<div class="portrait" style="--pc:${p.color}">${meeple('#FFFDF7', size)}${star ? '<span class="star">⭐</span>' : ''}</div>`;
+const COLORS = [['แดง','#D64534'],['ฟ้า','#2F6FD6'],['เขียว','#2E9A5B'],['เหลือง','#D9A11B'],['ม่วง','#8E4FC9'],['ส้ม','#E07A2E'],['ชมพู','#D9558E']];
+
+// ============================================================
+// ตั้งค่า
+// ============================================================
+const me = requirePlayer('../') || {name:'', id:''};
+const st = getSettings();
+mountSettings({diffNotes:{"easy": "ใบแจ้งเลือกจากรายการ · การ์ดโชว์ประจุ · เปิดการ์ดสูตรได้", "mid": "ใบแจ้งกดไอออน · ซ่อนประจุ · มีไฮไลต์ไอออนที่อยู่ในลัง", "hard": "ใบแจ้งกดไอออน · ซ่อนประจุ · ไม่มีตัวช่วย"}, extras:[], top:true});
+$('playerTag').textContent = `${me.name} (${me.id})`;
+const EASY = st.difficulty === 'easy';
+$('settingTag').textContent = `ระดับ: ${DIFF_TH[st.difficulty]} · ${EASY ? 'ใบแจ้งเลือกจากรายการ · โชว์ประจุ · เปิดการ์ดสูตรได้' : 'ใบแจ้งกดไอออน · ซ่อนประจุ · ไม่มีการ์ดสูตร'}`;
+
+let nP = 4, nR = 2, nI = 1;
+function renderSetup(){
+  $('pCount').textContent = nP; $('rCount').textContent = nR; $('iCount').textContent = nI;
+  const old = [...document.querySelectorAll('#names input')].map(i => i.value);
+  $('names').innerHTML = Array.from({length:nP}, (_, i) =>
+    `<div>${meeple(COLORS[i][1], 26)}<input value="${esc(old[i] || (i === 0 ? me.name || 'ผู้เล่น 1' : 'ผู้เล่น ' + (i + 1)))}" maxlength="14" aria-label="ชื่อผู้เล่นสี${COLORS[i][0]}"></div>`).join('');
+}
+$('pMinus').onclick = () => { if (nP > 3){ nP--; renderSetup(); } };
+$('pPlus').onclick = () => { if (nP < 7){ nP++; renderSetup(); } };
+$('rMinus').onclick = () => { if (nR > 1){ nR--; renderSetup(); } };
+$('rPlus').onclick = () => { if (nR < 5){ nR++; renderSetup(); } };
+$('iMinus').onclick = () => { if (nI > 0){ nI--; renderSetup(); } };
+$('iPlus').onclick = () => { if (nI < 3){ nI++; renderSetup(); } };
+renderSetup();
+
+// ============================================================
+// สถานะเกม
+// ============================================================
+let G = null;   // ทั้งเกม
+let V = null;   // ตาที่กำลังเล่น: {pi, role:'merchant'|'sheriff'|'final', phase, sel:Set, ...}
+const SECTIONS = ['s-setup','s-pass','s-table','s-result'];
+function show(id){
+  SECTIONS.forEach(s => $(s).classList.toggle('hidden', s !== id));
+  document.body.classList.toggle('playing', id !== 's-setup');
+  document.body.classList.toggle('intable', id === 's-table');
+}
+const P = i => G.players[i];
+const itemPts = x => x.comp ? compByKey(x.comp).cards * (x.cert ? 3 : 2) : 1;
+const vaultPts = v => v.reduce((n, x) => n + itemPts(x), 0);
+// สีกรอบตามความหายาก (ยิ่งใช้ไพ่เยอะยิ่งแรร์) · ทอง = ตลาดโลกรับรอง
+const TIER_COLOR = {1:'#4FAF5A', 2:'#3D8BFD', 3:'#A05CE0', 4:'#F07A2A', 5:'#E0457B'};
+const TIER_NAME = {1:'ธรรมดา', 2:'ดี', 3:'หายาก', 4:'หายากมาก', 5:'ตำนาน'};
+const debtOf = p => p.debts.reduce((n, d) => n + d.n, 0);
+
+function startGame(){
+  const names = [...document.querySelectorAll('#names input')].map((x, i) => x.value.trim() || 'ผู้เล่น ' + (i + 1));
+  let deck = [];
+  Object.keys(IONS).forEach(k => { for (let i = 0; i < COPIES; i++) deck.push(k); });
+  for (let i = 0; i < RESETS; i++) deck.push('RESET');
+  G = {
+    players: names.map((name, i) => ({name, color:COLORS[i][1], hand:[], vault:[], debts:[], conf:[], sent:0, passed:0})),
+    deck: shuffle(deck), discard: [], market: [1,2,3,4,5].map(newOrder),
+    sheriff: 0, turnNo: 0, totalTurns: names.length * nR, nIllegal: nI, illegal: [], final:false, lastSheriff:null, news:[], boxes:{}, conf:[],
+  };
+  G.players.forEach(p => fillHand(p, null));
+  beginRound();
+}
+function newOrder(tier){ const list = COMPS.filter(c => c.tier === tier); return {tier, key: list[Math.floor(Math.random() * list.length)].key}; }
+// จั่วจากกอง — เจอการ์ดรีเซ็ต: ตลาดโลกเปลี่ยน + ประกาศให้ทุกคนรู้ตอนถึงตา
+function drawOne(byPi){
+  if (!G.deck.length){ G.deck = shuffle(G.discard); G.discard = []; }
+  if (!G.deck.length) return null;
+  const c = G.deck.shift();
+  if (c === 'RESET'){
+    G.market = [1,2,3,4,5].map(newOrder);
+    const who = byPi != null ? `${esc(P(byPi).name)} จั่วได้การ์ดรีเซ็ต` : 'มีการ์ดรีเซ็ตตอนแจกไพ่';
+    const txt = `📢 ${who} — ตลาดโลกเปลี่ยนใบสั่งซื้อใหม่ทั้งหมด!`;
+    if (!(byPi == null && G.news.some(n => n.text === txt))) G.news.push({text:txt, seen:new Set(byPi != null ? [byPi] : [])});
+    if (V && byPi != null) V.flash = {t:'📢 จั่วได้การ์ดรีเซ็ต! ตลาดโลกเปลี่ยนใบสั่งซื้อใหม่ทั้งหมด (คนอื่นจะได้รับแจ้งตอนถึงตา)', k:'ok'};
+    return drawOne(byPi);
+  }
+  return c;
+}
+// เพดานไพ่ในมือตานี้: ปกติ 8 · ตาที่จ่ายหนี้ = 8 − จำนวนที่จ่าย (ตาถัดไปกลับเป็น 8)
+const CAP = () => (V && V.cap != null ? V.cap : HAND);
+function fillHand(p, byPi){ while (p.hand.length < HAND){ const c = drawOne(byPi); if (!c) break; p.hand.push(c); } }
+// หนี้: จ่ายจากมือ (สุ่มคว่ำ) ให้เจ้าหนี้ ไม่พอค้างไว้ตาหน้า
+// หนี้: ตอนต้นตา เจ้าหนี้จิ้มเลือกไพ่คว่ำจากมือคนติดหนี้ → เข้ามือเจ้าหนี้ใช้เล่นได้เลย
+//   คนติดหนี้: ตานั้นถือได้สูงสุด 8 − ที่จ่าย · เจ้าหนี้: ตาถัดไปของตัวเองถือได้ 8 + ที่ได้มา
+function startDebts(){
+  const p = P(V.pi);
+  V.paid = 0; V.debtLog = [];
+  if (p.debts.some(d => d.n > 0) && p.hand.length){ V.phase = 'debt'; V.debtMap = shuffle(p.hand.map((_, i) => i)); V.dsel = new Set(); }
+  else finishDebts();
+}
+function debtConfirm(){
+  const p = P(V.pi), d = p.debts.find(x => x.n > 0), need = Math.min(d.n, p.hand.length);
+  if (V.dsel.size !== need) return;
+  const idx = [...V.dsel].map(j => V.debtMap[j]).sort((a, b) => b - a);
+  const got = idx.map(i => p.hand.splice(i, 1)[0]), cr = P(d.to);
+  cr.hand.push(...got); cr.bonus = (cr.bonus || 0) + got.length;
+  d.n -= got.length; V.paid += got.length;
+  V.debtLog.push(`💸 ${esc(cr.name)} หยิบไปจากมือ ${got.length} ใบ${d.n ? ` · ยังค้าง ${esc(cr.name)} อีก ${d.n} ใบ (ทบไปตาหน้า)` : ''}`);
+  if (p.debts.some(x => x.n > 0) && p.hand.length){ V.debtMap = shuffle(p.hand.map((_, i) => i)); V.dsel = new Set(); render(); }
+  else { finishDebts(); render(); }
+}
+function finishDebts(){
+  const p = P(V.pi), bonus = p.bonus || 0;
+  p.debts = p.debts.filter(d => d.n > 0); p.bonus = 0;
+  V.cap = HAND - V.paid + bonus;
+  const notes = V.debtLog.slice();
+  if (V.paid) notes.push(`✋ ตานี้ถือไพ่ได้สูงสุด <b>${V.cap} ใบ</b> (${HAND} − จ่ายหนี้ ${V.paid}${bonus ? ` + ได้มา ${bonus}` : ''}) · ตาหน้ากลับเป็น ${HAND}`);
+  else if (bonus) notes.push(`🎁 ได้ไพ่จากคนที่ติดหนี้ ${bonus} ใบ · ตานี้ถือได้สูงสุด <b>${V.cap} ใบ</b> (${HAND} + ${bonus}) · ตาหน้ากลับเป็น ${HAND}`);
+  if (V.role === 'final' && p.hand.length > V.cap) notes.push(`มีไพ่ ${p.hand.length} ใบ (รวมของยึด) ทิ้งได้ตามใจ แล้วจั่วคืนให้ครบ ${V.cap}`);
+  if (notes.length) V.note = {t:notes.join('<br>'), k: V.paid ? 'bad' : 'ok'};
+  V.phase = 'discard';
+}
+
+// ไอออนผิดกฎหมายรอบนี้: ถ้าโดนตรวจเจอ (เดี่ยวหรืออยู่ในสาร) ผิดเสมอ แม้แจ้งตรง · ขายตลาดโลกได้ปกติ
+const isIllegal = k => !!(G && G.illegal && G.illegal.includes(k));
+const itemIllegal = x => (x.comp ? compIons(compByKey(x.comp)) : [x.ion]).some(isIllegal);
+const illegalTxt = () => G.illegal.map(k => IONS[k].s + '<sup>' + chargeTxt(IONS[k].c) + '</sup>').join(' ');
+
+// ============================================================
+// ลำดับรอบ
+// ============================================================
+function beginRound(){
+  if (G.turnNo >= G.totalTurns) return beginFinal();
+  G.sheriff = G.turnNo % G.players.length;
+  G.queue = G.players.map((_, i) => (G.sheriff + 1 + i) % G.players.length).filter(i => i !== G.sheriff);
+  G.boxes = {}; G.conf = [];
+  G.illegal = shuffle(Object.keys(IONS)).slice(0, G.nIllegal);
+  nextInQueue();
+}
+function nextInQueue(){
+  if (!G.queue.length) return passTo(G.sheriff, 'นายอำเภอเฝ้าด่าน ⭐ · ลังทุกใบมาถึงแล้ว', () => { V = {pi:G.sheriff, role:'sheriff', phase:'judge', sel:new Set()}; render(); });
+  const i = G.queue.shift();
+  passTo(i, 'ตาพ่อค้า · คนอื่นห้ามดูจอ', () => startMerchant(i));
+}
+let afterPass = null;
+function passTo(i, sub, fn){
+  const p = P(i);
+  $('passDoor').innerHTML = meeple(p.color, 70);
+  $('passTitle').textContent = `ส่งเครื่องให้ ${p.name}`;
+  $('passSub').textContent = sub;
+  $('passSub').insertAdjacentHTML('afterend', '');
+  document.querySelectorAll('.illegal-note').forEach(x => x.remove());
+  if (G.illegal.length) $('passSub').insertAdjacentHTML('afterend', `<div class="illegal-note">🚫 รอบนี้ผิดกฎหมาย: <b>${illegalTxt()}</b> · โดนตรวจเจอ = ยึด แม้แจ้งตรง</div>`);
+  const unseen = G.news.filter(n => !n.seen.has(i));
+  unseen.forEach(n => n.seen.add(i));
+  $('passNews').innerHTML = unseen.map(n => `<div class="news">${n.text}</div>`).join('');
+  afterPass = fn; show('s-pass');
+}
+function startMerchant(pi){
+  V = {pi, role:'merchant', phase:'discard', sel:new Set(), box:[], aside:[], mf:{lines:[], s:0, cat:null, an:null, draft:''}, refilled:false};
+  startDebts();
+  render();
+}
+
+// ============================================================
+// วาดหน้าโต๊ะ
+// ============================================================
+function ionHTML(k, extra = '', attrs = ''){
+  if (k === 'BACK') return `<div class="ion back ${extra}" ${attrs}>±0</div>`;
+  const i = IONS[k], cls = EASY ? (i.c > 0 ? 'p' : 'n') : 'h';
+  return `<div class="ion ${cls} ${isIllegal(k) ? 'illegal' : ''} ${extra}" ${attrs}>${isIllegal(k) ? '<span class="ill" title="ผิดกฎหมายรอบนี้">🚫</span>' : ''}<span>${i.s}${EASY ? `<sup>${chargeTxt(i.c)}</sup>` : ''}</span><small>${i.th}</small></div>`;
+}
+const compChip = (k, size = 22, extra = '', cert = false) => { const c = compByKey(k); return `<span class="comp ${cert ? 'cert' : ''}" style="--tc:${TIER_COLOR[c.tier]}" title="${cert ? 'ตลาดโลกรับรอง · ' : ''}${TIER_NAME[c.tier]} · ${c.cards * (cert ? 3 : 2)} แต้ม" ${extra}>${iconSVG(c, size)}<span>${c.f}</span>${cert ? '<span class="seal">×3</span>' : ''}</span>`; };
+const itemChip = (x, size = 18, extra = '') => x.comp ? compChip(x.comp, size, extra, x.cert) : ionChip(x.ion, extra);
+const ionChip = (k, extra = '') => `<span class="comp ion1" ${extra}><span>${IONS[k].s}</span></span>`;
+const mfHTML = mf => (mf.lines.length ? mf.lines.map(l => `${compByKey(l.comp).f} × ${l.n}`).join(' + ') : 'ไม่มีสาร') + ` · เดี่ยว × ${mf.s}`;
+const mfSlots = mf => mf.lines.reduce((n, l) => n + l.n, 0) + mf.s;
+
+function render(){
+  show('s-table');
+  if (V.flash){ V.note = V.flash; V.flash = null; }
+  const p = P(V.pi), sh = P(G.sheriff);
+  const roleTxt = V.role === 'sheriff' ? 'นายอำเภอ ⭐' : V.role === 'final' ? 'รอบสุดท้าย' : 'พ่อค้า';
+  $('whoBar').innerHTML = `${portrait(p, 36, V.role === 'sheriff')}<span>ตา${esc(p.name)} · ${roleTxt}</span>`;
+  $('roundBar').innerHTML = (G.illegal.length ? `<span class="illegal-chip" title="โดนตรวจเจอ = ยึด แม้แจ้งตรง · ขายตลาดโลกได้">🚫 ผิดกฎหมาย: ${illegalTxt()}</span> ` : '') + `<span class="tag">${G.final ? 'รอบสุดท้าย' : `รอบ ${G.turnNo + 1}/${G.totalTurns} · นายอำเภอ: ${esc(sh.name)}`}</span>`;
+  renderSeats(); renderFelt(); renderSide(); renderHand(); renderVault(); renderAction();
+}
+function renderSeats(){
+  const others = G.players.map((_, i) => i).filter(i => i !== V.pi), k = others.length;
+  $('seats').innerHTML = others.map((i, j) => {
+    const x = P(i), th = Math.PI * (1 + (j + 1) / (k + 1));
+    const left = 50 + 47 * Math.cos(th), top = Math.max(17, 52 + 38 * Math.sin(th));
+    const chips = G.boxes[i] ? '<span class="chip sent">📦 ส่งแล้ว</span>' : '';
+    const iou = x.debts.length ? `<div class="iou" title="ต้นตาถัดไป เจ้าหนี้จิ้มเลือกจากมือ · ไม่พอทบไปเรื่อยๆ">💸 ติดหนี้${x.debts.map(d => `<div>${d.n} ใบ → ${esc(P(d.to).name)}</div>`).join('')}</div>` : '';
+    return `<div class="seat" style="--pc:${x.color};left:${left}%;top:${top}%">
+      <div class="banner">${esc(x.name)}</div>
+      <div class="row1">${portrait(x, 44, i === G.sheriff && !G.final)}<div class="count" title="ไพ่ในมือ">${x.hand.length}</div></div>
+      <div class="stat">คลัง ${x.vault.length} ชิ้น</div>
+      ${chips ? `<div class="chips">${chips}</div>` : ''}${iou}
+    </div>`;
+  }).join('');
+}
+function renderFelt(){
+  const p = P(V.pi);
+  const canDraw = (V.role === 'merchant' || V.role === 'final') && V.phase === 'draw' && p.hand.length < CAP();
+  const canTop = V.role === 'merchant' && canDraw && G.discard.length;
+  const top3 = G.discard.slice(-3);
+  $('discardStack').className = 'stack' + (canTop ? ' live' : '') + (V.pickTop ? ' picked' : '');
+  $('discardStack').innerHTML = top3.length ? top3.map((k, i) => ionHTML(k, '', i === top3.length - 1 ? 'data-act="pileTop" title="หยิบใบบนสุด"' : '')).join('') : '<div class="felt-empty">ว่าง</div>';
+  $('deckStack').className = 'stack' + (canDraw ? ' live' : '');
+  $('deckStack').innerHTML = G.deck.length ? ionHTML('BACK') + ionHTML('BACK') + ionHTML('BACK', '', 'data-act="deck" title="จั่ว 1 ใบ"') : '<div class="felt-empty">หมด</div>';
+  $('deckLabel').textContent = `กองจั่ว (${G.deck.length})`;
+  let html = '';
+  if (V.role === 'merchant' && (V.phase === 'pack' || V.phase === 'manifest')) html += myCrate();
+  Object.entries(G.boxes).forEach(([pi, b]) => html += crateCard(+pi, b));
+  $('crates').innerHTML = html || `<div class="felt-empty">${G.final ? 'รอบสุดท้าย — ไม่มีการขนของผ่านด่าน' : 'ยังไม่มีลังมาถึงด่าน'}</div>`;
+}
+function myCrate(){
+  const p = P(V.pi);
+  const slots = Array.from({length:BOX}, (_, i) => {
+    const x = V.box[i];
+    if (!x) return '<div class="slot6">ว่าง</div>';
+    if (x.comp){ const c = compByKey(x.comp); return `<div class="slot6 full ${itemIllegal(x) ? 'illegal' : ''}" style="--tc:${TIER_COLOR[c.tier]}" data-act="unbox" data-i="${i}" title="แตะเพื่อเอาออก">${iconSVG(c, 26)}<span>${c.f}</span><small>${c.common || c.cards + ' ใบ'}</small></div>`; }
+    return `<div class="slot6 full single ${itemIllegal(x) ? 'illegal' : ''}" data-act="unbox" data-i="${i}" title="แตะเพื่อเอาออก"><span>${IONS[x.ion].s}</span><small>เดี่ยว</small></div>`;
+  }).join('');
+  return `<div class="crate-card" style="--pc:${p.color};width:290px"><div class="crate-owner">${meeple(p.color, 20)} ลังของเรา (ยังเปิดอยู่ ${V.box.length}/${BOX})</div><div class="crate open" style="box-shadow:inset 0 0 0 5px ${p.color}"><div class="slots">${slots}</div></div></div>`;
+}
+function crateCard(pi, b){
+  const owner = P(pi), sheriffView = V.role === 'sheriff';
+  let stamp = '';
+  if (b.stampType){ stamp = `<div class="stamp ${b.stampType} ${b.stamped ? '' : 'hit'}">${b.stampText}</div>`; b.stamped = true; }
+  const pick = sheriffView ? `data-act="focus" data-p="${pi}" title="แตะเพื่อเลือกลังนี้"` : '';
+  const body = `<div class="crate" style="${b.popped ? 'animation:none' : ''}"><span class="paint">${esc(owner.name)}</span>${stamp}</div><div class="tagnote">${mfHTML(b.mf)}</div>`;
+  b.popped = true;
+  return `<div class="crate-card ${sheriffView ? 'pickable' : ''} ${sheriffView && V.focus === pi ? 'focus' : ''}" style="--pc:${owner.color}" ${pick}><div class="crate-owner">${meeple(owner.color, 18)} ${esc(owner.name)}</div>${body}</div>`;
+}
+function renderSide(){
+  $('recipeCard').innerHTML = EASY
+    ? `<button class="recipebtn" data-act="recipe">📖 การ์ดสูตร</button>`
+    : `<div class="recipe-lock">🔒 การ์ดสูตรเปิดได้เฉพาะระดับง่าย</div>`;
+  $('marketCard').innerHTML = `<h3>🌐 ตลาดโลก <small class="muted">รับรองทอง ×3</small></h3>` + G.market.map(o => {
+    const c = compByKey(o.key);
+    return `<div class="mrow"><span class="st" style="color:${TIER_COLOR[o.tier]}">${'★'.repeat(o.tier)}</span>${iconSVG(c, 22)}<span>${c.f}</span><span class="pt">${c.cards * 3}</span></div>`;
+  }).join('');
+}
+function renderHand(){
+  const p = P(V.pi), hand = V.phase === 'arrange' ? [] : V.phase === 'market' ? [] : p.hand;
+  const selectable = ['discard','trim','pack'].includes(V.phase);
+  $('handLabel').textContent = V.phase === 'debt' ? `ไพ่ในมือ ${p.hand.length} ใบ (คว่ำไว้ระหว่างจ่ายหนี้)` : V.role === 'sheriff' ? `ไพ่ในมือ ${p.hand.length} ใบ (ตานายอำเภอไม่ได้ใช้)` : V.phase === 'market' ? 'ไพ่ในมืออยู่ในแถบตลาดโลกด้านล่าง' : V.phase === 'arrange' ? 'ไพ่ในมือย้ายไปจัดคลังด้านล่าง' : `ไพ่ในมือ ${hand.length}/${CAP()}${selectable ? ' · แตะเพื่อเลือก' : ''}`;
+  const n = hand.length, mid = (n - 1) / 2;
+  // ระยะซ้อนไพ่: ยิ่งมือเยอะยิ่งซ้อนแน่น ให้พอดีความกว้างพื้นที่ (กันไพ่ล้นไปทับคลัง)
+  const zoneW = ($('hand').clientWidth || 500) - 30, cardW = n > 8 ? 56 : (innerWidth >= 1600 ? 82 : 62);
+  const gap = Math.min(-4, Math.floor((zoneW - n * cardW) / (2 * Math.max(n, 1))));
+  $('hand').className = 'fan' + (selectable ? '' : ' locked') + (n > 8 ? ' many' : '') + (n > 10 ? ' wrap' : '');
+  $('hand').innerHTML = (V.role === 'sheriff' || V.phase === 'debt') ? p.hand.map(() => ionHTML('BACK', 'mini')).join('') : hand.map((k, i) => {
+    const many = n > 8, flat = n > 10, off = i - mid, rot = flat ? 0 : off * (many ? 2 : 4), y = flat ? (V.sel.has(i) ? -10 : 0) : off * off * (many ? 0.3 : 0.8) - (V.sel.has(i) ? 18 : 0);
+    return ionHTML(k, V.sel.has(i) ? 'sel' : '', `data-act="hand" data-i="${i}" style="transform:translateY(${y}px) rotate(${rot}deg);margin:0 ${gap}px"`);
+  }).join('');
+  // วัดความกว้างจริงของการ์ด แล้วปรับระยะซ้อนให้พอดีพื้นที่ (เหลือส่วนที่กดได้อย่างน้อยครึ่งใบ)
+  const cards = [...$('hand').children];
+  if (cards.length > 1){
+    const total = cards.reduce((t, c) => t + c.offsetWidth, 0), avgW = total / cards.length;
+    const g = Math.max(-avgW / 6, Math.min(-4, (zoneW - total) / (2 * cards.length)));
+    cards.forEach(c => c.style.margin = `0 ${g.toFixed(1)}px`);
+  }
+}
+function renderVault(){
+  const p = P(V.pi);
+  $('vaultBox').style.setProperty('--pc', p.color);
+  const cert = p.vault.filter(x => x.cert), comps = p.vault.filter(x => x.comp && !x.cert).sort((a, b) => compByKey(b.comp).tier - compByKey(a.comp).tier), singles = p.vault.filter(x => x.ion);
+  const sum = arr => arr.reduce((n, x) => n + itemPts(x), 0);
+  const parts = [cert.length ? `ทอง ${sum(cert)}` : '', comps.length ? `สาร ${sum(comps)}` : '', singles.length ? `เดี่ยว ${singles.length}` : ''].filter(Boolean).join(' + ');
+  $('vaultBox').innerHTML = `<h3><span>🔒 คลังส่วนตัว</span><b title="เห็นแค่เรา">${vaultPts(p.vault)}</b></h3>
+    <div class="cards vaultcards">${[...cert, ...comps, ...singles].map(x => itemChip(x)).join('') || '<span class="muted">ยังว่าง</span>'}</div>
+    <div class="muted" style="margin-top:6px;font-size:12px">${parts ? parts + ' แต้ม · ' : ''}คนอื่นไม่เห็นแต้มนี้${p.conf.length ? ` · ของยึดรอขาย ${p.conf.length} ใบ` : ''}</div>
+    ${p.debts.length ? `<div class="iou mine">💸 ติดหนี้ ${p.debts.map(d => `${d.n} ใบ → ${esc(P(d.to).name)}`).join(' · ')}<div>ต้นตาถัดไป เจ้าหนี้จิ้มเลือกจากมือ · ไม่พอทบไปเรื่อยๆ</div></div>` : ''}`;
+}
+
+function renderAction(){
+  const p = P(V.pi), A = $('action');
+  const note = V.note ? `<div class="msg ${V.note.k}">${V.note.t}</div>` : '<div class="msg"></div>';
+  let h = '';
+  if (V.role === 'merchant' || V.role === 'final'){
+    if (V.phase === 'debt'){
+      const d = p.debts.find(x => x.n > 0), cr = P(d.to), need = Math.min(d.n, p.hand.length);
+      h = `<h2>💸 จ่ายหนี้ให้ ${esc(cr.name)}</h2>
+        <div class="handoff">ส่งเครื่องให้ <b>${esc(cr.name)}</b> จิ้มเลือกไพ่คว่ำจากมือ ${esc(p.name)} <b>${need}</b> ใบ (เลือก ${V.dsel.size}/${need})</div>
+        <div class="muted">ไพ่ที่ได้เข้ามือ ${esc(cr.name)} ใช้เล่นได้เลย · ตาถัดไปของ ${esc(cr.name)} ถือได้เกิน 8 ตามจำนวนที่ได้${d.n > need ? ` · มือไม่พอจ่าย ค้างอีก ${d.n - need} ใบทบไปตาหน้า` : ''}</div>${note}
+        <div class="cards shuffle-in" style="margin-top:10px">${V.debtMap.map((_, j) => ionHTML('BACK', 'mini', `data-act="debtPick" data-j="${j}" style="cursor:pointer;${V.dsel.has(j) ? 'outline:3px solid #FF8C7A;transform:translateY(-8px)' : ''}"`)).join('')}</div>
+        <div class="btnrow"><span class="grow"></span><button data-act="debtConfirm" ${V.dsel.size === need ? '' : 'disabled'}>✅ ยืนยัน แล้วส่งเครื่องคืน ${esc(p.name)}</button></div>`;
+    } else if (V.phase === 'discard'){
+      h = `<h2>1. ทิ้งไพ่</h2><div class="muted">แตะไพ่ในมือที่จะทิ้ง (กี่ใบก็ได้ หรือไม่ทิ้งก็ได้)${V.role === 'merchant' ? ' · ไพ่ที่ทิ้งวางพักไว้ ลงกองทิ้งหลังจั่วเสร็จ' : ''}${p.hand.length < CAP() ? ` · <b>มือมี ${p.hand.length} ใบ ขั้นถัดไปจั่วคืนให้ครบ ${CAP()}</b>` : ''}</div>${note}
+        <div class="btnrow"><span class="grow"></span><button data-act="discardSel">${V.sel.size ? `ทิ้ง ${V.sel.size} ใบ → ไปจั่ว` : 'ไม่ทิ้ง → ไปจั่ว'}</button></div>`;
+    } else if (V.phase === 'draw'){
+      const ready = p.hand.length >= CAP() || (!G.deck.length && !G.discard.length);
+      const topK = G.discard[G.discard.length - 1];
+      h = `<h2>1. จั่วคืนให้ครบ ${CAP()} ใบ</h2><div class="muted">แตะ<b>กองจั่ว</b>บนโต๊ะ${V.role === 'merchant' ? ' หรือแตะ<b>ใบบนสุดของกองทิ้ง</b> (หยิบได้ไม่จำกัด ทีละใบบนสุด)' : ' (รอบสุดท้ายจั่วจากกองจั่วเท่านั้น)'} · กองที่กระพริบคือแตะได้</div>
+        ${V.aside.length ? `<div class="muted" style="margin-top:4px">ไพ่ที่ทิ้ง (พักไว้): ${V.aside.map(k => IONS[k].s).join(' ')}</div>` : ''}${note}
+        ${V.pickTop && topK ? `<div class="btnrow"><b>หยิบ ${IONS[topK].s} จากกองทิ้ง?</b><button data-act="takeTop">หยิบขึ้นมือ</button><button class="ghost" data-act="cancelTop">ยกเลิก</button></div>` : ''}
+        <div class="btnrow"><span class="grow"></span><button data-act="next" ${ready ? '' : 'disabled'}>${ready ? (V.role === 'final' ? 'ถัดไป: จัดคลัง' : V.pi === G.lastSheriff && !V.refilled ? 'ถัดไป: ตลาดโลก' : 'ถัดไป: จัดลัง') : `จั่วอีก ${CAP() - p.hand.length} ใบ`}</button></div>`;
+    } else if (V.phase === 'market'){
+      const ring = {c:'box-shadow:0 0 0 3px var(--err)', v:'box-shadow:0 0 0 3px #D9A11B', h:''};
+      h = `<h2>🌐 ตลาดโลก — ขายของ (ตาหลังเป็นนายอำเภอ)</h2><div class="muted">ขอบแดง = ของยึด · ขอบเหลือง = ไอออนเดี่ยวในคลัง · ไม่มีขอบ = ไพ่ในมือ · สารในคลังแตกมาใช้ไม่ได้ · ระบบใช้ของยึดก่อน แล้วมือ แล้วคลัง</div>${note}
+        <div class="cards" style="margin:10px 0">${V.pool.map(x => ionHTML(x.k, 'mini', `style="${ring[x.src]}"`)).join('') || '<span class="muted">ไม่มีไพ่</span>'}</div>
+        <div class="market">${G.market.map((o, i) => { const c = compByKey(o.key), ok = !!takeFromPool(c);
+          return `<div class="order" style="border-color:${TIER_COLOR[o.tier]};border-width:3px"><span class="stars" style="color:${TIER_COLOR[o.tier]}">${'★'.repeat(o.tier)}</span><div>${iconSVG(c, 38)}</div><b>${c.f}</b>${c.name}${c.common ? `<br><small class="muted">${c.common}</small>` : ''}<br><small>${c.cards * 3} แต้ม</small><br><button style="margin-top:6px;padding:6px 14px" data-act="sell" data-o="${i}" ${ok ? '' : 'disabled'}>ขาย</button></div>`; }).join('')}</div>
+        <div class="btnrow"><span class="grow"></span><button data-act="marketDone">ขายเสร็จแล้ว</button></div>`;
+    } else if (V.phase === 'trim'){
+      h = `<h2>ทิ้งให้เหลือ ${CAP()} ใบ</h2><div class="muted">ของยึดที่เหลือเข้ามือแล้ว · แตะไพ่ที่จะทิ้ง</div>${note}
+        <div class="btnrow"><button class="ghost" data-act="trimSel" ${V.sel.size ? '' : 'disabled'}>ทิ้ง ${V.sel.size} ใบ</button><span class="grow"></span><button data-act="next" ${p.hand.length <= CAP() ? '' : 'disabled'}>${p.hand.length <= CAP() ? 'ถัดไป: จัดลัง' : `ทิ้งอีก ${p.hand.length - CAP()} ใบ`}</button></div>`;
+    } else if (V.phase === 'pack'){
+      h = `<h2>2. เครื่องผสม → ลัง</h2><div class="muted">แตะไอออนในมือ แล้วกด <b>ผสม</b> (ต้องเป็นสัดส่วนที่ถูก) หรือ <b>ใส่เดี่ยว</b> · แตะของในลังบนโต๊ะเพื่อเอาออก</div>${note}
+        <div class="btnrow"><button data-act="mix" ${V.sel.size && V.box.length < BOX ? '' : 'disabled'}>⚗ ผสม → ใส่ลัง</button><button class="ghost" data-act="single" ${V.sel.size && V.box.length + V.sel.size <= BOX ? '' : 'disabled'}>ใส่เดี่ยว</button><span class="grow"></span><button data-act="toManifest" ${V.box.length || !p.hand.length ? '' : 'disabled'}>ถัดไป: กรอกใบแจ้ง</button></div>`;
+    } else if (V.phase === 'manifest') h = manifestHTML(note);
+    else if (V.phase === 'arrange') h = arrangeHTML(note);
+  } else if (V.role === 'sheriff'){
+    const paying = Object.entries(G.boxes).find(([, b]) => b.paying);
+    if (paying){
+      const [pi, b] = paying, owner = P(+pi);
+      b.payMap = shuffle(vaultCardList(p));
+      h = `<h2>ตรวจผิด! ${esc(p.name)} ต้องจ่าย ${b.paying.owe} ใบ</h2>
+        <div class="muted">ส่งเครื่องให้ <b>${esc(owner.name)}</b> เลือกการ์ดคว่ำจากคลังของ ${esc(p.name)} อีก <b>${b.paying.left}</b> ใบ (สลับตำแหน่งทุกครั้ง · ถ้าโดนสาร สารจะแตก)</div>
+        <div class="cards" style="margin-top:10px">${b.payMap.length ? b.payMap.map((_, j) => ionHTML('BACK', 'mini', `data-act="payPick" data-p="${pi}" data-j="${j}" style="cursor:pointer"`)).join('') : '<span class="muted">คลังว่างแล้ว</span>'}</div>
+        ${b.paying.got.length ? `<div class="muted" style="margin-top:6px">ได้ไปแล้ว: ${b.paying.got.map(k => IONS[k].s).join(' ')}</div>` : ''}
+        ${!b.payMap.length ? `<div class="btnrow"><button data-act="debt" data-p="${pi}">คลังหมด → ติดหนี้ ${b.paying.left} ใบ</button></div>` : ''}`;
+    } else {
+      const pending = Object.values(G.boxes).some(x => !x.done || x.confiscating);
+      const ids = Object.keys(G.boxes).map(Number);
+      if (V.focus == null || !G.boxes[V.focus]) V.focus = ids.find(i => !G.boxes[i].done) ?? ids[0];
+      const fi = V.focus, b = G.boxes[fi], owner = P(fi);
+      let detail = `<div class="tagnote" style="margin:10px 0 8px"><b>ใบแจ้งของ ${esc(owner.name)}:</b> ${mfHTML(b.mf)}</div>`;
+      if (!b.done) detail += `<div class="btnrow" style="margin-top:4px"><button class="ghost" data-act="pass" data-p="${fi}">ปล่อยผ่าน</button><button data-act="check" data-p="${fi}">🔍 เปิดตรวจ</button></div>`;
+      else if (b.confiscating){
+        const lieTxt = b.lies.map(x => itemChip(x, 20, 'style="outline:3px solid #FF8C7A;outline-offset:1px"')).join('');
+        if (b.illegalHit) detail += `<div class="msg bad">🚫 เจอของผิดกฎหมายรอบนี้ (${illegalTxt()}) — ยึดแม้แจ้งตรง</div>`;
+        detail += (b.boast ? `<div class="msg bad"><b>โม้!</b> แจ้งเกินของที่มีจริง — ทั้งลังถือเป็นของเถื่อน แตกหมด:</div>` : `<div class="msg bad"><b>โกหก!</b> ของที่ไม่ตรงใบแจ้ง (กรอบแดง):</div>`) + `<div class="cards">${lieTxt}</div>
+          ${b.safe.length ? `<div class="muted" style="margin-top:6px">ส่วนที่แจ้งจริง ปลอดภัย เข้าคลังแล้ว: ${b.safe.map(x => itemChip(x)).join(' ')}</div>` : ''}
+          <div class="muted" style="margin-top:8px">ส่วนที่โกหกแตกเป็นไอออน ${b.pile.length + b.got} ใบ · ยึดได้ <b>${Math.min(b.seizeN, b.pile.length + b.got)} ใบ</b> (สาร = ไพ่ ÷ 2 ปัดขึ้น · ไอออนเดี่ยว = 1)</div>`;
+        const anim = b.anim; b.anim = false;
+        const need = Math.min(b.seizeN, b.pile.length);
+        if (!b.shuffled) detail += `<div class="handoff">🙈 ${esc(P(G.sheriff).name)} หันหน้าหนี · ส่งเครื่องให้ <b>${esc(owner.name)}</b> เรียงไพ่</div>
+          <div class="muted">แตะ 2 ใบเพื่อสลับที่ หรือกดสุ่ม · เรียงเสร็จกดคว่ำไพ่</div>
+          <div class="cards" style="margin-top:8px">${b.pile.map((k, j) => ionHTML(k, 'mini', `data-act="swap" data-p="${fi}" data-j="${j}" style="cursor:pointer;${b.swapSel === j ? 'outline:3px solid var(--vault);transform:translateY(-6px)' : ''}"`)).join('')}</div>
+          <div class="btnrow"><button class="ghost" data-act="shuffle" data-p="${fi}">🔀 สุ่มสลับ</button><span class="grow"></span><button data-act="flip" data-p="${fi}">🂠 คว่ำไพ่ ส่งให้นายอำเภอ</button></div>`;
+        else detail += `<div class="handoff">👀 ส่งเครื่องคืน <b>${esc(P(G.sheriff).name)}</b> · จิ้มเลือกไพ่คว่ำ ${need} ใบ (เลือก ${b.pickSel.size}/${need})</div>
+          <div class="cards ${anim ? 'shuffle-in' : ''}" style="margin-top:8px">${b.pile.map((_, j) => ionHTML('BACK', 'mini', `data-act="blindPick" data-p="${fi}" data-j="${j}" style="cursor:pointer;${b.pickSel.has(j) ? 'outline:3px solid #FF8C7A;transform:translateY(-8px)' : ''}"`)).join('')}</div>
+          <div class="btnrow"><span class="grow"></span><button data-act="seizeConfirm" data-p="${fi}" ${b.pickSel.size === need ? '' : 'disabled'}>✅ ยืนยันยึด</button></div>`;
+      } else detail += `<div class="msg ${b.ok ? 'ok' : 'bad'}">${b.result}</div>` + (b.reveal ? `<div class="cards reveal">${b.reveal.map(r => ionHTML(r.k, 'mini' + (r.taken ? ' taken' : ''))).join('')}</div>` : '');
+      const status = x => !x.done ? 'รอตัดสิน' : x.confiscating ? (x.shuffled ? 'นายอำเภอกำลังเลือก' : 'เจ้าของกำลังเรียงไพ่') : x.stampText;
+      h = `<h2>⭐ เฝ้าด่าน</h2><div class="muted">แตะลังบนโต๊ะ (หรือชื่อด้านล่าง) เพื่อเลือก · ของที่ยึดได้เก็บไว้ขายตลาดโลกตาหน้า</div>${note}
+        ${detail}
+        <div class="cratelist">${ids.map(i => `<button class="ghost ${i === fi ? 'on' : ''}" data-act="focus" data-p="${i}"><span class="dot" style="background:${P(i).color}"></span>${esc(P(i).name)} · ${status(G.boxes[i])}</button>`).join('')}</div>
+        ${G.conf.length ? `<div class="muted" style="margin-top:8px">ยึดได้รอบนี้: ${G.conf.map(k => IONS[k].s).join(' ')} (เก็บไว้ขายตลาดโลกตาหน้า)</div>` : ''}
+        <div class="btnrow"><span class="grow"></span><button data-act="endRound" ${pending ? 'disabled' : ''}>${pending ? 'ตัดสินให้ครบทุกลังก่อน' : 'จบรอบ (เก็บของยึดไว้)'}</button></div>`;
+    }
+  }
+  A.innerHTML = h;
+}
+
+// --- ใบแจ้ง (หลายชนิด) ---
+function boxSummary(){
+  const inBox = {}, singles = [];
+  V.box.forEach(x => x.comp ? inBox[x.comp] = (inBox[x.comp] || 0) + 1 : singles.push(x.ion));
+  return {inBox, singles};
+}
+function manifestHTML(note){
+  const mf = V.mf, {inBox, singles} = boxSummary();
+  const boxTxt = Object.entries(inBox).map(([k, n]) => `${compByKey(k).f} × ${n}`).concat(singles.length ? [`ไอออนเดี่ยว × ${singles.length} (${singles.map(k => IONS[k].s).join(' ')})`] : []).join(' · ');
+  const used = mfSlots(mf);
+  let adder;
+  if (EASY){
+    const order = COMPS.slice().sort((a, b) => (inBox[b.key] ? 1 : 0) - (inBox[a.key] ? 1 : 0));
+    adder = `<select id="mfSelect" style="flex:1;min-width:220px"><option value="">— เลือกสารที่จะแจ้ง —</option>` +
+      order.map(c => `<option value="${c.key}" ${mf.draft === c.key ? 'selected' : ''}>${inBox[c.key] ? '✓ ' : ''}${c.f.replace(/<\/?sub>/g, '')} ${cname(c)}${inBox[c.key] ? ` — มีในลัง ${inBox[c.key]}` : ''}</option>`).join('') +
+      `</select><button data-act="mfAdd" ${mf.draft && used < BOX ? '' : 'disabled'}>+ เพิ่ม</button>`;
+  } else {
+    const has = new Set(); Object.keys(inBox).forEach(k => { const c = compByKey(k); has.add(c.cat); has.add(c.an); });
+    const btn = (k, on, act) => `<button class="${on ? 'on' : 'ghost'} ${has.has(k) && !on && st.difficulty === 'mid' ? 'has' : ''}" data-act="${act}" data-k="${k}">${IONS[k].s}</button>`;
+    const c = mf.cat && mf.an ? COMPS.find(x => x.cat === mf.cat && x.an === mf.an) : null;
+    adder = `<div style="flex:1"><div class="muted">กดไอออนบวก</div><div class="pick">${CATS.map(k => btn(k, mf.cat === k, 'pickCat')).join('')}</div>
+      <div class="muted" style="margin-top:6px">กดไอออนลบ</div><div class="pick">${ANS.map(k => btn(k, mf.an === k, 'pickAn')).join('')}</div>
+      <div style="margin-top:6px">${c ? `→ ${iconSVG(c, 22)} <b>${c.f}</b> ${cname(c)}` : mf.cat && mf.an ? '<span class="err">ไม่มีสารนี้ในเกม</span>' : ''}</div></div>
+      <button data-act="mfAdd" ${c && used < BOX ? '' : 'disabled'}>+ เพิ่ม</button>`;
+  }
+  let err = '';
+  if (used > BOX) err = `แจ้งได้รวมไม่เกิน ${BOX} ช่อง`;
+  if (used === 0 && V.box.length) err = 'ใบแจ้งต้องมีอย่างน้อย 1 ช่อง';
+  return `<h2>3. ใบแจ้งสินค้า</h2><div class="muted">นายอำเภอเห็นแค่ใบนี้ · แจ้งได้หลายชนิด · จะแจ้งตรงกับของจริงหรือโกหกก็ได้</div>${note}
+    ${V.box.some(itemIllegal) ? `<div class="msg bad">🚫 ในลังมีของผิดกฎหมายรอบนี้ (${illegalTxt()}) — ถ้าโดนตรวจ โดนยึดแน่นอนแม้แจ้งตรง · จะเสี่ยงหรือเอาออกก็ได้</div>` : ''}
+    <div class="tagnote" style="margin:12px 0 8px;background:#EFE6D2"><b>ในลังของเราจริงๆ:</b> ${boxTxt || '—'}${EASY ? '<br><small class="muted">✓ = มีในลัง · ไม่บังคับ</small>' : st.difficulty === 'mid' ? '<br><small class="muted">กรอบเหลือง = ไอออนที่อยู่ในสารในลัง · ไม่บังคับ</small>' : ''}</div>
+    <div class="btnrow" style="margin-top:4px">${adder}</div>
+    ${mf.lines.map((l, i) => { const c = compByKey(l.comp); return `<div class="mfline">${iconSVG(c, 26)}<span class="grow"><b>${c.f}</b> ${cname(c)}</span><button class="ghost" data-act="mfDec" data-i="${i}" aria-label="ลด">−</button><b>${l.n}</b><button class="ghost" data-act="mfInc" data-i="${i}" aria-label="เพิ่ม" ${used < BOX ? '' : 'disabled'}>+</button><button class="ghost" data-act="mfDel" data-i="${i}">ลบ</button></div>`; }).join('')}
+    <div class="mfline"><span class="grow">ไอออนเดี่ยว <small class="muted">(แจ้งได้ไม่เกิน ${MAX_SINGLE})</small></span><button class="ghost" data-act="sDec" aria-label="ลด">−</button><b>${mf.s}</b><button class="ghost" data-act="sInc" aria-label="เพิ่ม" ${mf.s < MAX_SINGLE && used < BOX ? '' : 'disabled'}>+</button></div>
+    <div class="tagnote" style="margin-top:12px"><b>ใบแจ้ง:</b> ${mfHTML(mf)} · รวม ${used} ช่อง</div>
+    <div class="err" style="margin-top:6px">${err}</div>
+    <div class="btnrow"><button class="ghost" data-act="backPack">← กลับไปจัดลัง</button><button class="ghost" data-act="mfFill">กรอกตามของจริง</button><span class="grow"></span><button data-act="send" ${err ? 'disabled' : ''}>🚚 ส่งด่าน</button></div>`;
+}
+
+// --- จัดคลังรอบสุดท้าย ---
+function arrangeHTML(note){
+  const F = V.F, pts = vaultPts(F.cert) + F.comps.reduce((n, k) => n + compByKey(k).cards * 2, 0) + F.loose.filter(x => x.o === 'v').length;
+  return `<h2>2. จัดคลังครั้งสุดท้าย — ได้ ${pts} แต้ม</h2><div class="muted">แตะไอออนแล้วกดผสม · แตะสารเพื่อแตกกลับ · ไอออนจากคลังที่เหลือได้ใบละ 1 · ไอออนจากมือที่เหลือไม่นับ</div>${note}
+    ${F.cert.length ? `<div style="margin-top:10px"><b>🏅 สารรับรองจากตลาดโลก</b> <small class="muted">(ล็อกไว้ แตกไม่ได้)</small></div><div class="cards" style="margin-top:6px">${F.cert.map(x => itemChip(x, 22)).join('')}</div>` : ''}
+    <div style="margin-top:10px"><b>สารในคลัง</b></div>
+    <div class="cards" style="margin-top:6px">${F.comps.length ? F.comps.map((k, i) => compChip(k, 22, `data-act="fbreak" data-i="${i}" style="cursor:pointer" title="แตะเพื่อแตกสาร"`)).join('') : '<span class="muted">ยังไม่มี</span>'}</div>
+    <div style="margin-top:10px"><b>ไอออนที่ยังไม่ได้ผสม</b></div>
+    <div class="cards" style="margin-top:6px">${F.loose.map((x, i) => ionHTML(x.k, 'mini', `data-act="fsel" data-i="${i}" style="cursor:pointer;${V.sel.has(i) ? 'outline:3px solid var(--hazard);transform:translateY(-6px)' : ''}"`).replace('</small>', x.o === 'v' ? ' · คลัง</small>' : ' · มือ</small>')).join('') || '<span class="muted">ไม่มี</span>'}</div>
+    <div class="btnrow"><button data-act="fmix" ${V.sel.size ? '' : 'disabled'}>⚗ ผสม</button><span class="grow"></span><button data-act="fdone">ยืนยัน</button></div>`;
+}
+
+// การ์ดสูตร — ป๊อปอัป ค้นหาได้ (ระดับง่ายเท่านั้น)
+const plain = h => h.replace(/<[^>]+>/g, '').toLowerCase().replace(/\s+/g, '');
+const recipeText = c => plain([c.f, c.name, c.common, ...compIons(c).map(k => IONS[k].s + IONS[k].th)].join(' '));
+function renderRecipe(){
+  const q = plain($('recipeSearch').value || '');
+  const list = COMPS.filter(c => !q || recipeText(c).includes(q));
+  $('recipeList').innerHTML = list.length ? [1,2,3,4,5].map(t => {
+    const row = list.filter(c => c.tier === t);
+    return row.length ? `<div class="tier" style="color:${TIER_COLOR[t]}">${'★'.repeat(t)} ${TIER_NAME[t]} · ใช้ ${row[0].cards} ใบ${t === 5 ? ' (มีฟอสเฟต)' : ''}</div><div class="recipe-list">` +
+      row.map(c => `<div class="mfline">${iconSVG(c, 30)}<span class="grow"><b>${c.f}</b> ${cname(c)}<br><span class="r-ions">${ionRecipe(c)}</span></span></div>`).join('') + '</div>' : '';
+  }).join('') : '<div class="muted" style="padding:20px 0">ไม่เจอสารนี้ในเกม · ลองพิมพ์สัญลักษณ์ เช่น Ca หรือชื่อไทย เช่น ซัลเฟต</div>';
+}
+function toggleRecipe(open){
+  if (!EASY) return;
+  const m = $('recipeModal'), willOpen = open ?? m.classList.contains('hidden');
+  m.classList.toggle('hidden', !willOpen);
+  if (willOpen){ $('recipeSearch').value = ''; renderRecipe(); $('recipeSearch').focus(); }
+}
+$('recipeSearch').addEventListener('input', renderRecipe);
+$('recipeModal').addEventListener('click', e => { if (e.target.id === 'recipeModal') toggleRecipe(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleRecipe(false); });
+
+// ============================================================
+// การกระทำ (ทุกปุ่มใช้ data-act)
+// ============================================================
+document.addEventListener('change', e => { if (e.target.id === 'mfSelect' && V){ V.mf.draft = e.target.value; renderAction(); } });
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t || t.disabled) return;
+  const a = t.dataset.act, i = +t.dataset.i, pi = +t.dataset.p;
+  if (a === 'ready') return afterPass && afterPass();
+  if (a === 'replay'){ G = null; V = null; return show('s-setup'); }
+  if (a === 'recipe') return toggleRecipe();
+  if (!V) return;
+  const p = P(V.pi);
+  V.note = null;
+  switch (a){
+    case 'hand': if (!['discard','trim','pack'].includes(V.phase)) return; V.sel.has(i) ? V.sel.delete(i) : V.sel.add(i); break;
+    case 'debtPick': { const d = p.debts.find(x => x.n > 0), need = Math.min(d.n, p.hand.length); if (V.dsel.has(+t.dataset.j)) V.dsel.delete(+t.dataset.j); else if (V.dsel.size < need) V.dsel.add(+t.dataset.j); break; }
+    case 'debtConfirm': return debtConfirm();
+    case 'discardSel': {
+      const picked = [...V.sel].sort((x, y) => y - x).map(j => p.hand.splice(j, 1)[0]);
+      V.sel.clear();
+      if (V.role === 'final') G.discard.push(...picked); else V.aside.push(...picked);
+      V.phase = 'draw'; break;
+    }
+    case 'deck': { if (V.phase !== 'draw' || p.hand.length >= CAP()) return; V.pickTop = false; const c = drawOne(V.pi); if (c) p.hand.push(c); break; }
+    case 'pileTop': if (V.role !== 'merchant' || V.phase !== 'draw' || p.hand.length >= CAP() || !G.discard.length) return; V.pickTop = !V.pickTop; break;
+    case 'takeTop': if (G.discard.length && p.hand.length < CAP()) p.hand.push(G.discard.pop()); V.pickTop = false; break;
+    case 'cancelTop': V.pickTop = false; break;
+    case 'next': return nextPhase();
+    case 'trimSel': [...V.sel].sort((x, y) => y - x).forEach(j => G.discard.push(p.hand.splice(j, 1)[0])); V.sel.clear(); break;
+    case 'sell': return sell(+t.dataset.o);
+    case 'marketDone': return marketDone();
+    case 'mix': {
+      const picked = [...V.sel].map(j => p.hand[j]), c = mixOf(picked);
+      if (!c){ V.note = {t:`⚗ เครื่องผสมไม่รับ — ประจุรวมต้องเป็น 0 และเป็นสัดส่วนอย่างต่ำ${EASY ? ' (เปิดการ์ดสูตรดูได้)' : ''}`, k:'bad'}; break; }
+      [...V.sel].sort((x, y) => y - x).forEach(j => p.hand.splice(j, 1));
+      V.box.push({comp:c.key}); V.sel.clear();
+      V.note = {t:`<span style="display:inline-flex;align-items:center;gap:8px">${iconSVG(c, 32)} ผสมได้ <b>${c.f}</b> ${cname(c)} → ใส่ลังแล้ว</span>`, k:'ok'}; break;
+    }
+    case 'single': [...V.sel].sort((x, y) => y - x).forEach(j => V.box.push({ion:p.hand.splice(j, 1)[0]})); V.sel.clear(); break;
+    case 'unbox': { if (V.phase !== 'pack') return; const x = V.box.splice(i, 1)[0]; p.hand.push(...(x.comp ? compIons(compByKey(x.comp)) : [x.ion])); V.sel.clear(); break; }
+    case 'toManifest': V.phase = 'manifest'; V.sel.clear(); break;
+    case 'backPack': V.phase = 'pack'; break;
+    case 'pickCat': V.mf.cat = V.mf.cat === t.dataset.k ? null : t.dataset.k; break;
+    case 'pickAn': V.mf.an = V.mf.an === t.dataset.k ? null : t.dataset.k; break;
+    case 'mfAdd': {
+      const key = EASY ? V.mf.draft : (COMPS.find(x => x.cat === V.mf.cat && x.an === V.mf.an) || {}).key;
+      if (!key || mfSlots(V.mf) >= BOX) return;
+      const line = V.mf.lines.find(l => l.comp === key);
+      line ? line.n++ : V.mf.lines.push({comp:key, n:1});
+      V.mf.draft = ''; V.mf.cat = V.mf.an = null; break;
+    }
+    case 'mfInc': if (mfSlots(V.mf) < BOX) V.mf.lines[i].n++; break;
+    case 'mfDec': if (--V.mf.lines[i].n <= 0) V.mf.lines.splice(i, 1); break;
+    case 'mfDel': V.mf.lines.splice(i, 1); break;
+    case 'sInc': if (V.mf.s < MAX_SINGLE && mfSlots(V.mf) < BOX) V.mf.s++; break;
+    case 'sDec': if (V.mf.s > 0) V.mf.s--; break;
+    case 'mfFill': {
+      const {inBox, singles} = boxSummary();
+      V.mf.lines = Object.entries(inBox).map(([comp, n]) => ({comp, n}));
+      V.mf.s = Math.min(singles.length, MAX_SINGLE);
+      if (singles.length > MAX_SINGLE) V.note = {t:`ในลังมีไอออนเดี่ยว ${singles.length} ใบ แต่แจ้งได้แค่ ${MAX_SINGLE} — ถ้าส่งแบบนี้ถือว่าโกหก`, k:'bad'};
+      break;
+    }
+    case 'send': return send();
+    case 'pass': case 'check': case 'shuffle': case 'flip': case 'seizeConfirm': case 'debt': return judge(a, pi);
+    case 'blindPick': case 'swap': return judge(a, pi, +t.dataset.j);
+    case 'focus': V.focus = pi; break;
+    case 'payPick': return payPick(pi, +t.dataset.j);
+    case 'endRound': return endRound();
+    case 'fsel': V.sel.has(i) ? V.sel.delete(i) : V.sel.add(i); break;
+    case 'fmix': return finalMix();
+    case 'fbreak': { const F = V.F, k = F.comps.splice(i, 1)[0], o = F.origin.splice(i, 1)[0]; compIons(compByKey(k)).forEach((ion, j) => F.loose.push({k:ion, o: o ? o[j] : 'v'})); V.sel.clear(); break; }
+    case 'fdone': return finalDone();
+  }
+  render();
+});
+
+// ---------- ขั้นถัดไป ----------
+function nextPhase(){
+  const p = P(V.pi);
+  if (V.role === 'final') return startArrange();
+  if (V.phase === 'draw'){
+    if (V.aside.length){ G.discard.push(...V.aside); V.aside = []; }
+    V.pickTop = false;
+    if (V.pi === G.lastSheriff && !V.refilled){
+      V.phase = 'market';
+      V.pool = p.conf.map(k => ({k, src:'c'})).concat(p.hand.map(k => ({k, src:'h'})), p.vault.filter(x => x.ion).map(x => ({k:x.ion, src:'v'})));
+    } else V.phase = 'pack';
+  } else if (V.phase === 'trim') V.phase = 'pack';
+  V.sel.clear(); render();
+}
+
+// ---------- ตลาดโลก ----------
+function takeFromPool(c){
+  const used = [];
+  for (const k of compIons(c)){
+    let i = -1;
+    for (const src of ['c', 'h', 'v']){ i = V.pool.findIndex((x, j) => x.k === k && x.src === src && !used.includes(j)); if (i >= 0) break; }
+    if (i < 0) return null;
+    used.push(i);
+  }
+  return used;
+}
+function sell(o){
+  const order = G.market[o], c = compByKey(order.key), used = takeFromPool(c), p = P(V.pi);
+  if (!used) return;
+  used.sort((x, y) => y - x).forEach(i => { const x = V.pool.splice(i, 1)[0]; if (x.src === 'v') p.vault.splice(p.vault.findIndex(v => v.ion === x.k), 1); });
+  p.vault.push({comp:c.key, cert:true});
+  G.market[o] = newOrder(order.tier);
+  V.note = {t:`🏅 ตลาดโลกรับรอง ${c.f}! เข้าคลังเป็นกรอบทอง นับ ไพ่ × 3 = ${c.cards * 3} แต้ม`, k:'ok'};
+  render();
+}
+function marketDone(){
+  const p = P(V.pi);
+  p.hand = V.pool.filter(x => x.src !== 'v').map(x => x.k); p.conf = []; G.lastSheriff = null; V.pool = null;
+  if (p.hand.length > CAP()){ V.phase = 'trim'; V.note = {t:`ตอนนี้มีไพ่ ${p.hand.length} ใบ ต้องทิ้งให้เหลือ ${CAP()}`, k:'bad'}; }
+  else if (p.hand.length < CAP()){ V.phase = 'draw'; V.refilled = true; V.note = {t:`ใช้ไพ่ในมือขายไป เหลือ ${p.hand.length} ใบ จั่วคืนให้ครบ ${CAP()}`, k:'ok'}; }
+  else V.phase = 'pack';
+  V.sel.clear(); render();
+}
+
+// ---------- ส่งด่าน ----------
+function send(){
+  const p = P(V.pi);
+  G.boxes[V.pi] = {items:V.box, mf:{lines:V.mf.lines.map(l => ({...l})), s:V.mf.s}, done:false};
+  p.sent++;
+  V = null;
+  nextInQueue();
+}
+
+// ---------- นายอำเภอ ----------
+function honest(b){
+  const got = {}; let singles = 0;
+  b.items.forEach(x => x.comp ? got[x.comp] = (got[x.comp] || 0) + 1 : singles++);
+  if (singles !== b.mf.s) return false;
+  const want = {}; b.mf.lines.forEach(l => want[l.comp] = (want[l.comp] || 0) + l.n);
+  return [...new Set([...Object.keys(got), ...Object.keys(want)])].every(k => got[k] === want[k]);
+}
+const boxCards = b => b.items.reduce((n, x) => n + (x.comp ? compByKey(x.comp).cards : 1), 0);
+const itemsHTML = items => items.map(x => itemChip(x)).join(' ');
+function judge(a, pi, j){
+  const b = G.boxes[pi], m = P(pi), sh = P(G.sheriff);
+  if (a === 'debt') return finishPay(pi);
+  if (a === 'pass'){
+    const truth = honest(b) && !b.items.some(itemIllegal);
+    b.done = true; m.vault.push(...b.items); m.passed++; b.ok = true;
+    b.result = truth ? 'ผ่าน — ของเข้าคลัง' : `<b>${esc(m.name)} หลอกสำเร็จ!</b> ของจริง: ${itemsHTML(b.items)}`;
+    b.stampType = truth ? 'pass' : 'fooled'; b.stampText = truth ? 'ผ่าน' : 'โดนหลอก';
+  } else if (a === 'check'){
+    b.done = true;
+    if (honest(b) && !b.items.some(itemIllegal)){
+      m.vault.push(...b.items); m.passed++;
+      const owe = boxCards(b) * 2;
+      b.paying = {owe, left:owe, got:[]};
+      b.stampType = 'wrong'; b.stampText = 'ตรวจผิด';
+      if (!vaultCardList(sh).length) return finishPay(pi);
+    } else {
+      b.confiscating = true; b.stampType = 'seize'; b.stampText = 'ของเถื่อน';
+      // แยกส่วนที่แจ้งจริง (ปลอดภัย) กับส่วนที่โกหก
+      const want = {}; b.mf.lines.forEach(l => want[l.comp] = (want[l.comp] || 0) + l.n);
+      // โม้ = แจ้งเกินของที่มีจริง (สารชนิดไหนมีน้อยกว่าที่แจ้ง หรือไอออนเดี่ยวน้อยกว่าที่แจ้ง) → ทั้งลังผิด แตกหมด
+      // ไอออนเดี่ยวจำนวนไม่ตรงที่แจ้ง = ไอออนเดี่ยวผิดทั้งหมด · สารที่ส่งเกิน = ส่วนที่เกินผิด
+      const gotC = {}; b.items.forEach(x => { if (x.comp) gotC[x.comp] = (gotC[x.comp] || 0) + 1; });
+      const nS = b.items.filter(x => x.ion).length;
+      const boast = Object.keys(want).some(k => (gotC[k] || 0) < want[k]) || nS < b.mf.s;
+      const singlesBad = nS !== b.mf.s;
+      const safe = [], lies = [];
+      b.items.forEach(x => {
+        if (boast) lies.push(x);
+        else if (x.comp && want[x.comp] > 0){ want[x.comp]--; safe.push(x); }
+        else if (x.ion && !singlesBad) safe.push(x);
+        else lies.push(x);
+      });
+      b.boast = boast;
+      // ของผิดกฎหมายรอบนี้: ย้ายจากส่วนที่รอดไปเป็นของเถื่อน
+      b.illegalHit = b.items.some(itemIllegal);
+      for (let i = safe.length - 1; i >= 0; i--) if (itemIllegal(safe[i])) lies.push(safe.splice(i, 1)[0]);
+      m.vault.push(...safe);
+      b.safe = safe; b.lies = lies;
+      // ยึดได้: สารที่โกหก = ครึ่งหนึ่งของไพ่ (ปัดขึ้น) · ไอออนเดี่ยว = 1 · ส่วนที่โกหกแตกเป็นไอออนทั้งหมด
+      b.seizeN = lies.reduce((n, x) => n + (x.comp ? Math.ceil(compByKey(x.comp).cards / 2) : 1), 0);
+      b.pile = lies.flatMap(x => x.comp ? compIons(compByKey(x.comp)) : [x.ion]);
+      b.shuffled = false; b.got = 0;
+      if (!lies.length){ b.confiscating = false; b.ok = true; b.result = 'ลังเปล่าแต่แจ้งว่ามีของ — โม้! แต่ไม่มีอะไรให้ยึด'; }
+    }
+  } else if (a === 'shuffle'){            // เจ้าของลังกดสุ่มสลับ
+    b.pile = shuffle(b.pile); b.swapSel = null;
+  } else if (a === 'swap'){               // เจ้าของลังแตะ 2 ใบเพื่อสลับที่
+    if (b.swapSel == null) b.swapSel = j;
+    else { [b.pile[b.swapSel], b.pile[j]] = [b.pile[j], b.pile[b.swapSel]]; b.swapSel = null; }
+  } else if (a === 'flip'){               // คว่ำไพ่ ส่งให้นายอำเภอ
+    b.shuffled = true; b.anim = true; b.pickSel = new Set(); b.swapSel = null;
+  } else if (a === 'blindPick'){          // นายอำเภอจิ้มเลือก/ยกเลิก
+    if (!b.shuffled) return;
+    const need = Math.min(b.seizeN, b.pile.length);
+    if (b.pickSel.has(j)) b.pickSel.delete(j); else if (b.pickSel.size < need) b.pickSel.add(j);
+  } else if (a === 'seizeConfirm'){       // ยืนยัน → หงายดูว่ายึดอะไรได้
+    const need = Math.min(b.seizeN, b.pile.length);
+    if (b.pickSel.size !== need) return;
+    const got = [...b.pickSel].map(k => b.pile[k]), rest = b.pile.filter((_, k) => !b.pickSel.has(k));
+    G.conf.push(...got);
+    m.vault.push(...rest.map(k => ({ion:k})));
+    b.reveal = b.pile.map((k, idx) => ({k, taken:b.pickSel.has(idx)}));
+    b.pile = []; b.got = got.length;
+    b.confiscating = false; b.ok = true;
+    b.result = `จับได้! ยึดได้ ${got.map(k => IONS[k].s).join(' ')} (${got.length} ใบ)${rest.length ? ` · อีก ${rest.length} ใบ (${rest.map(k => IONS[k].s).join(' ')}) เข้าคลัง ${esc(m.name)} เป็นไอออนเดี่ยว` : ''}`;
+  }
+  render();
+}
+function vaultCardList(pl){
+  const cards = [];
+  pl.vault.forEach((x, vi) => { if (x.comp) compIons(compByKey(x.comp)).forEach((k, ci) => cards.push({vi, k, ci})); else cards.push({vi, k:x.ion}); });
+  return cards;
+}
+function payPick(pi, j){
+  const b = G.boxes[pi], sh = P(G.sheriff), pick = b.payMap && b.payMap[j];
+  if (!b.paying || !pick) return;
+  const item = sh.vault[pick.vi];
+  sh.vault.splice(pick.vi, 1);
+  if (item.comp){ const rest = compIons(compByKey(item.comp)); rest.splice(pick.ci, 1); rest.forEach(k => sh.vault.push({ion:k})); }
+  P(pi).vault.push({ion:pick.k});
+  b.paying.left--; b.paying.got.push(pick.k);
+  if (b.paying.left <= 0) return finishPay(pi);
+  render();
+}
+function finishPay(pi){
+  const b = G.boxes[pi], sh = P(G.sheriff), Pp = b.paying;
+  let txt = `พูดจริง! ${esc(sh.name)} ตรวจผิด จ่าย ${Pp.owe} ใบ · ได้จากคลัง ${Pp.got.length} ใบ${Pp.got.length ? ` (${Pp.got.map(k => IONS[k].s).join(' ')})` : ''}`;
+  if (Pp.left > 0){ sh.debts.push({to:pi, n:Pp.left}); txt += ` · ติดหนี้ ${Pp.left} ใบ`; }
+  b.paying = null; b.ok = false; b.result = txt;
+  render();
+}
+function endRound(){
+  const sh = P(G.sheriff);
+  sh.conf.push(...G.conf); G.conf = [];
+  G.lastSheriff = G.sheriff;
+  G.turnNo++; V = null;
+  beginRound();
+}
+
+// ============================================================
+// รอบสุดท้าย
+// ============================================================
+function beginFinal(){
+  G.final = true; G.boxes = {}; G.illegal = [];
+  G.players.forEach(p => { p.hand.push(...p.conf); p.conf = []; });
+  G.lastSheriff = null;
+  G.fq = G.players.map((_, i) => i);
+  nextFinal();
+}
+function nextFinal(){
+  if (!G.fq.length) return finish();
+  const i = G.fq.shift();
+  passTo(i, 'รอบสุดท้าย — ไม่มีการตรวจ · จัดคลังครั้งสุดท้าย', () => {
+    V = {pi:i, role:'final', phase:'discard', sel:new Set(), aside:[]};
+    startDebts();
+    render();
+  });
+}
+function startArrange(){
+  const p = P(V.pi);
+  V.F = {
+    cert: p.vault.filter(x => x.cert),
+    comps: p.vault.filter(x => x.comp && !x.cert).map(x => x.comp),
+    origin: p.vault.filter(x => x.comp && !x.cert).map(() => null),
+    loose: p.vault.filter(x => x.ion).map(x => ({k:x.ion, o:'v'})).concat(p.hand.map(k => ({k, o:'h'}))),
+  };
+  V.phase = 'arrange'; V.sel.clear(); render();
+}
+function finalMix(){
+  const F = V.F, idx = [...V.sel].sort((a, b) => a - b), picked = idx.map(i => F.loose[i]);
+  const c = mixOf(picked.map(x => x.k));
+  if (!c){ V.note = {t:'⚗ เครื่องผสมไม่รับ — สัดส่วนไม่ถูก', k:'bad'}; return render(); }
+  const order = compIons(c).map(k => { const j = picked.findIndex(x => x.k === k); return picked.splice(j, 1)[0].o; });
+  idx.sort((a, b) => b - a).forEach(i => F.loose.splice(i, 1));
+  F.comps.push(c.key); F.origin.push(order);
+  V.sel.clear(); V.note = {t:`ผสมได้ ${c.f} ${cname(c)}`, k:'ok'}; render();
+}
+function finalDone(){
+  const p = P(V.pi), F = V.F;
+  p.vault = F.cert.concat(F.comps.map(k => ({comp:k}))).concat(F.loose.filter(x => x.o === 'v').map(x => ({ion:x.k})));
+  p.hand = [];
+  V = null; nextFinal();
+}
+
+// ============================================================
+// จบเกม
+// ============================================================
+function finish(){
+  // หนี้ที่ยังค้างตอนจบเกม: หักใบละ 1 แต้ม ให้เจ้าหนี้
+  const adj = G.players.map(() => 0);
+  G.players.forEach((p, i) => p.debts.forEach(d => { adj[i] -= d.n; adj[d.to] += d.n; }));
+  const rows = G.players.map((p, i) => ({...p, cp: vaultPts(p.vault.filter(x => x.cert)), vp: vaultPts(p.vault.filter(x => !x.cert)), adj: adj[i], total: vaultPts(p.vault) + adj[i]})).sort((a, b) => b.total - a.total);
+  const p0 = P(0);
+  saveResult({gameId:'chem-checkpoint', score: vaultPts(p0.vault) + adj[0], correct: p0.passed, total: p0.sent, wrong: []});
+  $('resultBox').innerHTML = `<h2 style="display:flex;align-items:center;gap:12px">${portrait(rows[0], 40, false)} ${esc(rows[0].name)} ชนะ!</h2><table><tr><th>#</th><th>ผู้เล่น</th><th>สารทอง (×3)</th><th>คลัง</th><th>หนี้</th><th>รวม</th></tr>` +
+    rows.map((r, i) => `<tr><td>${i + 1}</td><td>${meeple(r.color, 20)} ${esc(r.name)}</td><td>${r.cp}</td><td>${r.vp}</td><td>${r.adj ? (r.adj > 0 ? '+' : '') + r.adj : '-'}</td><td><b>${r.total}</b></td></tr>`).join('') + '</table>' +
+    `<div class="cards" style="margin-top:12px">${rows.map(r => `<div><b>${esc(r.name)}:</b> ${itemsHTML(r.vault) || '-'}</div>`).join('')}</div>`;
+  show('s-result');
+}
+$('btnStart').onclick = startGame;
+</script>
+</body>
+</html>

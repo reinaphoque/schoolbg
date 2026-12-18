@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ประกอบสาร</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+/* การ์ดไอออน — ใช้เฉพาะเกมนี้ */
+.zone{min-height:96px;border:2px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.zone.over{border-color:var(--accent);background:#f3f0fd}
+.zone .ph{color:var(--muted);font-size:14px}
+.hand{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.ion{min-width:78px;padding:0 8px;height:92px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;font-size:24px;font-weight:600;border:2px solid transparent}
+.ion small{font-size:12px;font-weight:400;margin-top:4px}
+.ion.p{background:var(--pos-bg);color:var(--pos-ink);border-color:var(--pos)}
+.ion.n{background:var(--neg-bg);color:var(--neg-ink);border-color:var(--neg)}
+.ion.h{background:#f0eef6;color:var(--ink);border-color:var(--line)}
+.ion.mini{min-width:58px;height:66px;font-size:18px}
+.example{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><a href="../subject.html?s=chem">← เคมี</a><span class="tag" id="playerTag"></span></div>
+  <h1 id="gameTitle"></h1>
+
+  <!-- วิธีเล่น -->
+  <section id="s-intro">
+    <div class="panel">
+      <h2>วิธีเล่น</h2>
+      <div class="step"><span class="n">1</span><div>เกมจะขึ้น<b>ชื่อสาร</b> เช่น "แคลเซียมคลอไรด์"</div></div>
+      <div class="step"><span class="n">2</span><div><b>แตะหรือลากการ์ดไอออน</b>ลงช่องตรงกลาง ใส่ตัวเดิมซ้ำได้ ถ้าใส่ผิดให้แตะการ์ดในช่องเพื่อเอาออก</div></div>
+      <div class="step"><span class="n">3</span><div>ทำให้<b>ประจุรวมเป็น 0</b> แล้วกด<b>ส่งคำตอบ</b></div></div>
+      <div class="example" id="exCards"></div>
+      <div class="muted center">Ca มีประจุ 2+ ส่วน Cl มีประจุ 1− จึงต้องใช้ Cl 2 ตัว · (+2) + (−1) + (−1) = 0</div>
+      <div class="spread" style="margin-top:14px"><span class="tag" id="settingTag"></span><button id="btnStart">เริ่มเล่น</button></div>
+    </div>
+    <div class="panel">
+      <h2>อ่านชื่อสารยังไง</h2>
+      <div class="step"><span class="n">ก</span><div>คำแรกคือ<b>ไอออนบวก</b> คำหลังคือ<b>ไอออนลบ</b> เช่น โซเดียม + คลอไรด์</div></div>
+      <div class="step"><span class="n">ข</span><div>ลงท้าย <b>-ไอด์</b> (คลอไรด์ ออกไซด์ ซัลไฟด์) มักเป็นไอออนอะตอมเดียว</div></div>
+      <div class="step"><span class="n">ค</span><div>ลงท้าย <b>-เอต / -ไอต์</b> เป็นไอออนกลุ่มที่มีออกซิเจน ถ้าใช้มากกว่า 1 ตัวต้องใส่วงเล็บ เช่น Ca(OH)<sub>2</sub></div></div>
+      <div class="step"><span class="n">ง</span><div>เลขโรมันในวงเล็บคือประจุของโลหะ เช่น ไอร์ออน(II) = Fe<sup>2+</sup> และไอร์ออน(III) = Fe<sup>3+</sup></div></div>
+      <h2 style="margin-top:16px">ไอออนกลุ่มที่ใช้ในเกม</h2>
+      <div id="polyTable"></div>
+    </div>
+  </section>
+
+  <!-- เล่น -->
+  <section id="s-play" class="hidden">
+    <div class="spread"><span class="tag" id="qCount"></span><span class="tag" id="scoreTag"></span></div>
+    <div class="panel">
+      <div class="timer"><div id="timerBar"></div></div>
+      <div class="target" id="target"></div>
+      <div class="hint" id="hint"></div>
+      <div id="playArea">
+        <div class="zone" id="tray"></div>
+        <div class="status" id="meter"></div>
+        <div class="hand" id="hand"></div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <button class="ghost" id="btnTable">ตารางธาตุ</button>
+        <button class="ghost" id="btnClear">ล้าง</button>
+        <button id="btnSubmit">ส่งคำตอบ</button>
+      </div>
+      <div id="feedback" class="hidden"></div>
+    </div>
+    <div class="panel hidden" id="tablePanel">
+      <div class="muted" style="margin-bottom:8px">เวลายังเดินอยู่นะ</div>
+      <div class="ptwrap"><div class="pt" id="pt"></div></div>
+    </div>
+  </section>
+
+  <!-- ผล -->
+  <section id="s-result" class="hidden">
+    <div class="panel" id="resultBox"></div>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button id="btnReplay">เล่นอีกรอบ</button>
+      <a class="btn ghost" href="../subject.html?s=chem">เลือกเกมอื่น</a>
+    </div>
+  </section>
+</div>
+<script src="../shared/core.js"></script>
+<script src="../shared/howto.js"></script>
+<script src="../shared/tours.js"></script>
+<script src="../shared/periodic.js"></script>
+<script src="../shared/game-runner.js"></script>
+<script>
+// ---------- ข้อมูล ----------
+// key: {s: สัญลักษณ์ที่แสดง, c: ประจุ, poly: เป็นไอออนกลุ่ม}
+const IONS = {
+  Na:{s:'Na',c:1}, K:{s:'K',c:1}, Li:{s:'Li',c:1}, Ag:{s:'Ag',c:1}, Cu1:{s:'Cu',c:1},
+  NH4:{s:'NH<sub>4</sub>',c:1,poly:1},
+  Mg:{s:'Mg',c:2}, Ca:{s:'Ca',c:2}, Ba:{s:'Ba',c:2}, Sr:{s:'Sr',c:2}, Zn:{s:'Zn',c:2},
+  Cu:{s:'Cu',c:2}, Fe2:{s:'Fe',c:2}, Pb:{s:'Pb',c:2},
+  Fe:{s:'Fe',c:3}, Al:{s:'Al',c:3},
+  Cl:{s:'Cl',c:-1}, Br:{s:'Br',c:-1}, I:{s:'I',c:-1}, F:{s:'F',c:-1},
+  O:{s:'O',c:-2}, S:{s:'S',c:-2}, N:{s:'N',c:-3},
+  OH:{s:'OH',c:-1,poly:1}, NO3:{s:'NO<sub>3</sub>',c:-1,poly:1}, NO2:{s:'NO<sub>2</sub>',c:-1,poly:1},
+  HCO3:{s:'HCO<sub>3</sub>',c:-1,poly:1}, ClO3:{s:'ClO<sub>3</sub>',c:-1,poly:1}, MnO4:{s:'MnO<sub>4</sub>',c:-1,poly:1},
+  SO4:{s:'SO<sub>4</sub>',c:-2,poly:1}, SO3:{s:'SO<sub>3</sub>',c:-2,poly:1}, CO3:{s:'CO<sub>3</sub>',c:-2,poly:1},
+  PO4:{s:'PO<sub>4</sub>',c:-3,poly:1}
+};
+const POLY_TH = {NH4:'แอมโมเนียม', OH:'ไฮดรอกไซด์', NO3:'ไนเตรต', NO2:'ไนไตรต์', HCO3:'ไฮโดรเจนคาร์บอเนต',
+  ClO3:'คลอเรต', MnO4:'เปอร์แมงกาเนต', SO4:'ซัลเฟต', SO3:'ซัลไฟต์', CO3:'คาร์บอเนต', PO4:'ฟอสเฟต'};
+// [ชื่อไทย, ไอออนบวก, ไอออนลบ, ชุด]
+const COMPOUNDS = [
+  ['โซเดียมคลอไรด์','Na','Cl','basic'], ['โซเดียมโบรไมด์','Na','Br','basic'], ['โซเดียมไอโอไดด์','Na','I','basic'],
+  ['โซเดียมฟลูออไรด์','Na','F','basic'], ['โพแทสเซียมคลอไรด์','K','Cl','basic'], ['โพแทสเซียมโบรไมด์','K','Br','basic'],
+  ['โพแทสเซียมไอโอไดด์','K','I','basic'], ['ลิเทียมคลอไรด์','Li','Cl','basic'], ['ลิเทียมฟลูออไรด์','Li','F','basic'],
+  ['ซิลเวอร์คลอไรด์','Ag','Cl','basic'], ['ซิลเวอร์โบรไมด์','Ag','Br','basic'], ['ซิลเวอร์ไอโอไดด์','Ag','I','basic'],
+  ['แมกนีเซียมออกไซด์','Mg','O','basic'], ['แคลเซียมออกไซด์','Ca','O','basic'], ['แบเรียมออกไซด์','Ba','O','basic'],
+  ['ซิงก์ออกไซด์','Zn','O','basic'], ['คอปเปอร์(II)ออกไซด์','Cu','O','basic'], ['ไอร์ออน(II)ออกไซด์','Fe2','O','basic'],
+  ['แมกนีเซียมซัลไฟด์','Mg','S','basic'], ['แคลเซียมซัลไฟด์','Ca','S','basic'], ['ซิงก์ซัลไฟด์','Zn','S','basic'],
+  ['อะลูมิเนียมไนไตรด์','Al','N','basic'],
+  ['แคลเซียมคลอไรด์','Ca','Cl','basic'], ['แมกนีเซียมคลอไรด์','Mg','Cl','basic'], ['แบเรียมคลอไรด์','Ba','Cl','basic'],
+  ['สตรอนเชียมคลอไรด์','Sr','Cl','basic'], ['ซิงก์คลอไรด์','Zn','Cl','basic'], ['คอปเปอร์(II)คลอไรด์','Cu','Cl','basic'],
+  ['ไอร์ออน(II)คลอไรด์','Fe2','Cl','basic'], ['แมกนีเซียมโบรไมด์','Mg','Br','basic'], ['แคลเซียมฟลูออไรด์','Ca','F','basic'],
+  ['แบเรียมฟลูออไรด์','Ba','F','basic'], ['เลด(II)ไอโอไดด์','Pb','I','basic'],
+  ['โซเดียมออกไซด์','Na','O','basic'], ['โพแทสเซียมออกไซด์','K','O','basic'], ['ลิเทียมออกไซด์','Li','O','basic'],
+  ['คอปเปอร์(I)ออกไซด์','Cu1','O','basic'], ['โซเดียมซัลไฟด์','Na','S','basic'], ['โพแทสเซียมซัลไฟด์','K','S','basic'],
+  ['อะลูมิเนียมคลอไรด์','Al','Cl','basic'], ['อะลูมิเนียมฟลูออไรด์','Al','F','basic'], ['ไอร์ออน(III)คลอไรด์','Fe','Cl','basic'],
+  ['ลิเทียมไนไตรด์','Li','N','basic'],
+  ['อะลูมิเนียมออกไซด์','Al','O','basic'], ['ไอร์ออน(III)ออกไซด์','Fe','O','basic'], ['อะลูมิเนียมซัลไฟด์','Al','S','basic'],
+  ['แมกนีเซียมไนไตรด์','Mg','N','basic'], ['แคลเซียมไนไตรด์','Ca','N','basic'],
+  ['โซเดียมไฮดรอกไซด์','Na','OH','poly'], ['โพแทสเซียมไฮดรอกไซด์','K','OH','poly'], ['แคลเซียมไฮดรอกไซด์','Ca','OH','poly'],
+  ['แมกนีเซียมไฮดรอกไซด์','Mg','OH','poly'], ['แบเรียมไฮดรอกไซด์','Ba','OH','poly'], ['อะลูมิเนียมไฮดรอกไซด์','Al','OH','poly'],
+  ['ไอร์ออน(III)ไฮดรอกไซด์','Fe','OH','poly'],
+  ['โซเดียมไนเตรต','Na','NO3','poly'], ['โพแทสเซียมไนเตรต','K','NO3','poly'], ['ซิลเวอร์ไนเตรต','Ag','NO3','poly'],
+  ['แคลเซียมไนเตรต','Ca','NO3','poly'], ['คอปเปอร์(II)ไนเตรต','Cu','NO3','poly'], ['เลด(II)ไนเตรต','Pb','NO3','poly'],
+  ['โซเดียมไนไตรต์','Na','NO2','poly'],
+  ['โซเดียมไฮโดรเจนคาร์บอเนต','Na','HCO3','poly'], ['แคลเซียมไฮโดรเจนคาร์บอเนต','Ca','HCO3','poly'],
+  ['โพแทสเซียมคลอเรต','K','ClO3','poly'], ['โพแทสเซียมเปอร์แมงกาเนต','K','MnO4','poly'],
+  ['โซเดียมซัลเฟต','Na','SO4','poly'], ['โพแทสเซียมซัลเฟต','K','SO4','poly'], ['แมกนีเซียมซัลเฟต','Mg','SO4','poly'],
+  ['แบเรียมซัลเฟต','Ba','SO4','poly'], ['ซิงก์ซัลเฟต','Zn','SO4','poly'], ['คอปเปอร์(II)ซัลเฟต','Cu','SO4','poly'],
+  ['ไอร์ออน(II)ซัลเฟต','Fe2','SO4','poly'], ['อะลูมิเนียมซัลเฟต','Al','SO4','poly'], ['โซเดียมซัลไฟต์','Na','SO3','poly'],
+  ['แคลเซียมคาร์บอเนต','Ca','CO3','poly'], ['โซเดียมคาร์บอเนต','Na','CO3','poly'], ['แมกนีเซียมคาร์บอเนต','Mg','CO3','poly'],
+  ['โซเดียมฟอสเฟต','Na','PO4','poly'], ['แคลเซียมฟอสเฟต','Ca','PO4','poly'],
+  ['แอมโมเนียมคลอไรด์','NH4','Cl','poly'], ['แอมโมเนียมไนเตรต','NH4','NO3','poly'], ['แอมโมเนียมซัลเฟต','NH4','SO4','poly'],
+  ['แอมโมเนียมคาร์บอเนต','NH4','CO3','poly'], ['แอมโมเนียมฟอสเฟต','NH4','PO4','poly']
+];
+
+// ---------- เคมี ----------
+const gcd = (a,b) => b ? gcd(b, a % b) : a;
+const chargeTxt = c => (Math.abs(c) > 1 ? Math.abs(c) : '') + (c > 0 ? '+' : '−');
+const chargeFull = c => Math.abs(c) + (c > 0 ? '+' : '−');
+function counts(cat, an){ const a = IONS[cat].c, b = -IONS[an].c, g = gcd(a,b); return [b/g, a/g]; }
+function part(key, n){ const ion = IONS[key]; if (n === 1) return ion.s; return ion.poly ? `(${ion.s})<sub>${n}</sub>` : `${ion.s}<sub>${n}</sub>`; }
+function formula(cat, an){ const [nc, na] = counts(cat, an); return part(cat, nc) + part(an, na); }
+function reason(cat, an){
+  const [nc, na] = counts(cat, an), A = IONS[cat], B = IONS[an];
+  const head = `${A.s} มีประจุ ${chargeFull(A.c)} และ ${B.s} มีประจุ ${chargeFull(B.c)}`;
+  return nc === 1 && na === 1 ? `${head} หักล้างกันพอดีที่ 1 ต่อ 1`
+    : `${head} จึงต้องใช้ ${A.s} ${nc} ตัว กับ ${B.s} ${na} ตัว ประจุรวมถึงจะเป็น 0`;
+}
+
+// ---------- หน้าวิธีเล่น ----------
+const st = getSettings();
+mountSettings({diffNotes:{"easy": "การ์ดโชว์ประจุ + มาตรวัดเป็นตัวเลข", "mid": "ซ่อนประจุ มาตรวัดบอกแค่บวก/ลบ", "hard": "ซ่อนประจุและมาตรวัดทั้งหมด"}, extras:[{key:'pool', label:'ชุดสาร', options:[['basic','สารพื้นฐาน'],['poly','มีไอออนกลุ่ม'],['all','ทั้งหมด']]}, {key:'table', label:'เปิดตารางธาตุระหว่างเล่น', options:[['yes','ได้'],['no','ไม่ได้']]}]});
+const exCard = (s, c) => `<div class="ion ${c > 0 ? 'p' : 'n'} mini"><span>${s}<sup>${chargeTxt(c)}</sup></span></div>`;
+$('exCards').innerHTML = exCard('Ca', 2) + '<b>+</b>' + exCard('Cl', -1) + '<b>+</b>' + exCard('Cl', -1) + '<b>=</b><span class="answer">CaCl<sub>2</sub></span>';
+$('polyTable').innerHTML = '<table><tr><th>ชื่อ</th><th>สูตร</th><th>ประจุ</th></tr>' +
+  Object.keys(POLY_TH).map(k => `<tr><td>${POLY_TH[k]}</td><td>${IONS[k].s}</td><td>${chargeFull(IONS[k].c)}</td></tr>`).join('') + '</table>';
+
+// ---------- ตารางธาตุระหว่างเล่น ----------
+$('pt').innerHTML = ptHTML({highlight: new Set(Object.values(IONS).filter(i => !i.poly).map(i => i.s))});
+$('btnTable').classList.toggle('hidden', st.table !== 'yes');
+$('btnTable').onclick = () => {
+  const hidden = $('tablePanel').classList.toggle('hidden');
+  $('btnTable').textContent = hidden ? 'ตารางธาตุ' : 'ซ่อนตารางธาตุ';
+};
+
+// ---------- การ์ด ----------
+let tray = [], hand = [];
+const locked = () => $('btnSubmit').disabled;
+function ionCard(key, mini){
+  const ion = IONS[key], show = st.difficulty === 'easy';
+  const cls = show ? (ion.c > 0 ? 'p' : 'n') : 'h';
+  return `<div class="ion ${cls} ${mini ? 'mini' : ''}" data-k="${key}" draggable="${!mini}">
+    <span>${ion.s}<sup>${show ? chargeTxt(ion.c) : ''}</sup></span>${mini ? '' : `<small>${show ? 'ประจุ ' + chargeTxt(ion.c) : '&nbsp;'}</small>`}</div>`;
+}
+function renderHand(){
+  $('hand').innerHTML = hand.map(k => ionCard(k)).join('');
+  $('hand').querySelectorAll('.ion').forEach(el => {
+    el.onclick = () => addToTray(el.dataset.k);
+    el.ondragstart = e => e.dataTransfer.setData('text/plain', el.dataset.k);
+  });
+}
+function addToTray(k){ if (locked() || tray.length >= 8) return; tray.push(k); renderTray(); }
+function renderTray(msg){
+  $('tray').innerHTML = tray.length
+    ? tray.map((k,i) => ionCard(k, true).replace('<div ', `<div data-i="${i}" title="แตะเพื่อเอาออก" `)).join('')
+    : '<span class="ph">แตะหรือลากการ์ดมาวางตรงนี้</span>';
+  $('tray').querySelectorAll('.ion').forEach(el => el.onclick = () => { if (locked()) return; tray.splice(+el.dataset.i, 1); renderTray(); });
+  if (msg){ $('meter').innerHTML = `<span class="err">${msg}</span>`; return; }
+  const sum = tray.reduce((s,k) => s + IONS[k].c, 0);
+  if (st.difficulty === 'easy') $('meter').innerHTML = `ประจุรวม <b style="color:${sum === 0 && tray.length ? '#2e8b57' : 'inherit'}">${sum > 0 ? '+' : ''}${sum}</b>`;
+  else if (st.difficulty === 'mid') $('meter').innerHTML = tray.length ? `ประจุรวม: <b>${sum === 0 ? 'สมดุล' : sum > 0 ? 'บวกเกิน' : 'ลบเกิน'}</b>` : 'ประจุรวม: —';
+  else $('meter').innerHTML = '';
+}
+const trayEl = $('tray');
+trayEl.ondragover = e => { e.preventDefault(); trayEl.classList.add('over'); };
+trayEl.ondragleave = () => trayEl.classList.remove('over');
+trayEl.ondrop = e => { e.preventDefault(); trayEl.classList.remove('over'); const k = e.dataTransfer.getData('text/plain'); if (IONS[k]) addToTray(k); };
+$('btnClear').onclick = () => { if (!locked()){ tray = []; renderTray(); } };
+
+// ---------- ต่อกับ game-runner ----------
+setupGame({
+  gameId: 'chem-compound',
+
+  pickQuestions(){
+    return shuffle(COMPOUNDS.filter(c => st.pool === 'all' || c[3] === st.pool));
+  },
+
+  show([th, cat, an]){
+    $('target').textContent = th;
+    // การ์ดหลอก: บวก 1 ลบ 1 สุ่มอีก 1 — ไม่ให้สัญลักษณ์ซ้ำกับคำตอบ (กัน Fe²⁺/Fe³⁺ หน้าตาเหมือนกันตอนซ่อนประจุ)
+    const taken = new Set([IONS[cat].s, IONS[an].s]);
+    const others = shuffle(Object.keys(IONS).filter(k => !taken.has(IONS[k].s)));
+    const fakePos = others.find(k => IONS[k].c > 0), fakeNeg = others.find(k => IONS[k].c < 0);
+    const fakeAny = others.find(k => ![fakePos, fakeNeg].some(f => IONS[f].s === IONS[k].s));
+    hand = shuffle([cat, an, fakePos, fakeNeg, fakeAny]);
+    tray = [];
+    renderHand(); renderTray();
+  },
+
+  check([th, cat, an], timeout){
+    if (!timeout && !tray.length){ renderTray('ใส่การ์ดก่อนนะ'); return null; }
+    const [nc, na] = counts(cat, an);
+    const tally = {}; tray.forEach(k => tally[k] = (tally[k] || 0) + 1);
+    return {
+      ok: !timeout && Object.keys(tally).length === 2 && tally[cat] === nc && tally[an] === na,
+      answer: formula(cat, an),
+      explain: reason(cat, an),
+      label: th,
+    };
+  },
+});
+</script>
+</body>
+</html>

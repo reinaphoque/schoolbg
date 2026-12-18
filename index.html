@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เกมการศึกษา</title>
+<link rel="stylesheet" href="shared/style.css">
+<style>
+/* ============ All Star: 3 เกมเด่น วางเหมือนกล่องเกมบนชั้น · แต่ละกล่องใช้ธีมของเกมนั้น ============ */
+@import url('https://fonts.googleapis.com/css2?family=Kanit:ital,wght@1,800&family=Pridi:wght@700&family=Chonburi&display=swap');
+.allstar-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:18px 0 0}
+.allstar-head h2{margin:0;font-size:26px}
+.allstar-head span{color:var(--muted)}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px;padding:18px 16px 26px;background:var(--wood);border-radius:16px;box-shadow:inset 0 -14px 0 var(--wood-dark)}
+@media(max-width:900px){.shelf{grid-template-columns:1fr}}
+.box{position:relative;border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column;min-height:360px;box-shadow:0 8px 0 rgba(0,0,0,.35);overflow:hidden}
+.box .subj{align-self:flex-start;font:500 12.5px var(--font-head);padding:2px 10px;border-radius:99px}
+.box h3{margin:10px 0 2px;line-height:1.1}
+.box .pitch{margin:6px 0 12px;font-size:15px;line-height:1.55}
+.box .mech{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.box .mech span{font:500 13px var(--font-head);padding:3px 10px;border-radius:8px}
+.box .meta{font-size:13.5px;margin-top:auto;margin-bottom:12px}
+.box .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.box .acts a{text-decoration:none}
+.box .acts .play{font:500 16px var(--font-head);padding:9px 18px;border-radius:10px}
+.box .acts .tour{font:500 14px var(--font-head);padding:8px 14px;border-radius:10px}
+.box .alt{font-size:13px;margin-top:8px}
+
+/* Zero Charge — บังเกอร์กลางคืน แถบเตือนภัย */
+.box.zc{background:radial-gradient(ellipse 90% 50% at 50% 0%, rgba(242,194,48,.22), transparent 70%),linear-gradient(180deg,#16263E,#0B1320);color:#E7EDF3;padding-top:34px}
+.box.zc::before{content:'';position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(-45deg,#F2C230 0 14px,#141B24 14px 28px)}
+.box.zc h3{white-space:nowrap;font:italic 800 clamp(28px,2.6vw,36px) 'Kanit',var(--font-head);color:#F2C230;letter-spacing:.5px;text-shadow:0 3px 0 #141B24}
+.box.zc .crt{font:500 13px var(--font-head);color:#7CF59A}
+.box.zc .subj{background:#F2C230;color:#141B24}
+.box.zc .mech span{background:#1F3350;color:#D5DEE8;border:1px solid #3B5374}
+.box.zc .meta{color:#B8C2CC}
+.box.zc .play{background:#F2C230;color:#141B24;border:3px solid #141B24;box-shadow:0 4px 0 #141B24}
+.box.zc .tour{background:transparent;color:#F2C230;border:2px solid #F2C230}
+.box.zc .alt a{color:#F2C230}
+
+/* ห้องข่าวเดือด — หน้าหนึ่งหนังสือพิมพ์ ตราประทับแดง */
+.box.news{background:#F6F1E4;color:#1E1B18;border:2px solid #1E1B18}
+.box.news .mast{border-top:4px double #1E1B18;border-bottom:1px solid #1E1B18;margin-top:10px;padding:4px 0 2px;font-size:12.5px;display:flex;justify-content:space-between}
+.box.news h3{white-space:nowrap;font:700 clamp(28px,2.6vw,36px) 'Pridi',var(--font-head);margin-top:6px}
+.box.news .subj{background:#1E1B18;color:#F6F1E4}
+.box.news .stamp{position:absolute;right:16px;top:14px;transform:rotate(-8deg);font:700 22px 'Pridi',var(--font-head);color:#C8322B;border:3px solid #C8322B;border-radius:6px;padding:0 10px;opacity:.9}
+.box.news .mech span{background:#fff;border:1.5px solid #1E1B18}
+.box.news .meta{color:#4D463C}
+.box.news .play{background:#C8322B;color:#fff;box-shadow:0 4px 0 #8E1F1A}
+.box.news .tour{background:transparent;color:#1E1B18;border:2px solid #1E1B18}
+.box.news .alt a{color:#3B5BA5}
+
+/* ศาลวรรณคดี — ตู้รักดำลายทอง */
+.box.court{background:#241B15;color:#F5E9C8;border:3px solid #C99A3B;box-shadow:inset 0 0 0 3px #241B15,inset 0 0 0 4px #93702A,0 8px 0 rgba(0,0,0,.35)}
+.box.court h3{white-space:nowrap;font:400 clamp(26px,2.4vw,32px) 'Chonburi',var(--font-head);color:#C99A3B}
+.box.court .subj{background:#C99A3B;color:#241B15}
+.box.court .mech span{background:#3A2B20;color:#F5E9C8;border:1px solid #93702A}
+.box.court .meta{color:#CDBB91}
+.box.court .play{background:#A3342A;color:#fff;box-shadow:0 4px 0 #74221B}
+.box.court .tour{background:transparent;color:#C99A3B;border:2px solid #C99A3B}
+.box .acts a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="muted">เดโม</span>
+  </div>
+  <div class="lid">
+    <div class="tokens" aria-hidden="true"><span style="background:var(--red)"></span><span style="background:var(--yellow)"></span><span style="background:var(--green)"></span></div>
+    <h1>บอร์ดเกมห้องเรียน</h1>
+    <p>เล่นเป็นทีม แข่งกับเพื่อน แล้วได้ความรู้ติดตัวไป</p>
+  </div>
+
+  <!-- ยังไม่ล็อกอิน -->
+  <section id="s-login" class="hidden">
+    <div class="panel">
+      <h2>เข้าสู่ระบบ</h2>
+      <label>รหัสนักเรียน</label><input id="pid" placeholder="เช่น 12345">
+      <label>ชื่อ</label><input id="pname" placeholder="ชื่อ-นามสกุล">
+      <div class="err" id="loginErr" style="margin-top:8px"></div>
+      <div style="margin-top:14px;text-align:right"><button id="btnLogin">เข้าสู่ระบบ</button></div>
+    </div>
+  </section>
+
+  <!-- ล็อกอินแล้ว: All Star + เลือกวิชา -->
+  <section id="s-subjects" class="hidden">
+    <div class="spread" style="margin-top:16px">
+      <div class="allstar-head" style="margin:0"><h2>All Star</h2><span>3 เกมเด่น เล่นเป็นกลุ่ม มีทั้งหลอก เถียง และจับผิด</span></div>
+      <span class="row"><span class="tag" id="playerTag"></span><button class="ghost" id="btnLogout">ออก</button></span>
+    </div>
+    <div class="shelf">
+      <article class="box zc">
+        <span class="subj">เคมี · ม.4</span>
+        <h3>Zero Charge</h3>
+        <div class="crt">ด่านประจุศูนย์</div>
+        <p class="pitch">ขนสารเคมีผ่านด่านเข้าบังเกอร์ ผสมให้ประจุรวมเป็น 0 แล้วตัดสินใจว่าจะแจ้งตรง หรือโกหกนายอำเภอ</p>
+        <div class="mech"><span>บลัฟ</span><span>ผสมสาร</span><span>ยึดของ</span><span>ตลาดโลก</span></div>
+        <div class="meta">3–7 คน · เครื่องเดียว ผลัดกันเป็นนายอำเภอ</div>
+        <div class="acts"><a class="play" href="games/chem-checkpoint.html">เล่นเลย</a><a class="tour" href="games/chem-checkpoint.html?tour">▶ ดูทีละขั้น</a></div>
+      </article>
+      <article class="box news">
+        <span class="subj">ภาษาไทย · ม.4–6</span>
+        <div class="mast"><span>ฉบับพิเศษ</span><span>แนว Dixit</span></div>
+        <h3>ห้องข่าวเดือด</h3>
+        <span class="stamp" aria-hidden="true">จับผิด!</span>
+        <p class="pitch">เขียนพาดหัวข่าวด้วยคำฮิต ให้เพื่อนทายว่าชิ้นไหนบรรณาธิการเขียน และจับผิดคำสะกด ข้อเท็จจริง กับระดับภาษา</p>
+        <div class="mech"><span>เขียนพาดหัว</span><span>ทายใจ</span><span>จับผิด!</span><span>ระดับภาษา</span></div>
+        <div class="meta">4–8 คน · เครื่องเดียว ผลัดกันเป็นบรรณาธิการ</div>
+        <div class="acts"><a class="play" href="games/thai-newsroom.html">เล่นเลย</a><a class="tour" href="games/thai-newsroom.html?tour">▶ ดูทีละขั้น</a></div>
+        <div class="alt">ฉบับภาษาอังกฤษ: <a href="games/eng-newsroom.html">Breaking Desk</a></div>
+      </article>
+      <article class="box court">
+        <span class="subj">ภาษาไทย · วรรณคดี</span>
+        <h3>ศาลวรรณคดี</h3>
+        <p class="pitch">สวมบทตัวละครจากขุนช้างขุนแผน ขึ้นศาลเถียงกันด้วยเนื้อเรื่องจริง ระวังวาจาต้องห้ามของตระลาการ และหนอนบ่อนไส้ในฝั่งตัวเอง</p>
+        <div class="mech"><span>โต้วาที</span><span>สวมบท</span><span>ขอทัดทาน!</span><span>บทลับ</span></div>
+        <div class="meta">5–6 คน · ออนไลน์ คุยด้วยเสียง (เบต้า)</div>
+        <div class="acts"><a class="play" href="games/lit-court.html">เล่นเลย</a><a class="tour" href="games/lit-court.html?tour">▶ ดูทีละขั้น</a></div>
+      </article>
+    </div>
+    <h2 style="margin:22px 0 0">เลือกวิชา</h2>
+    <div class="panel"><div class="grid" id="subjectGrid"></div></div>
+  </section>
+</div>
+<script src="shared/core.js"></script>
+<script>
+function render(){
+  const p = getPlayer();
+  $('s-login').classList.toggle('hidden', !!p);
+  $('s-subjects').classList.toggle('hidden', !p);
+  if (!p) return;
+  $('playerTag').textContent = `${p.name} (${p.id})`;
+  $('subjectGrid').innerHTML = Object.entries(SUBJECTS).map(([key, s]) => {
+    const n = GAMES.filter(g => g.subject === key && g.ready).length;
+    return `<a class="card ${n ? '' : 'soon'}" style="--box:${s.color}" href="subject.html?s=${key}">
+      <b>${s.name}</b><small>${n ? n + ' เกม' : 'เร็วๆ นี้'}</small></a>`;
+  }).join('');
+}
+$('btnLogin').onclick = () => {
+  const id = $('pid').value.trim(), name = $('pname').value.trim();
+  if (!id || !name){ $('loginErr').textContent = 'กรอกรหัสนักเรียนและชื่อก่อนนะ'; return; }
+  setPlayer({id, name}); render();
+};
+['pid','pname'].forEach(i => $(i).addEventListener('input', () => $('loginErr').textContent = ''));
+$('btnLogout').onclick = () => { logout(); render(); };
+render();
+</script>
+</body>
+</html>

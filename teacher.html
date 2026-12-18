@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หน้าครู</title>
+<link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><a href="index.html">← หน้าแรก</a><span class="muted">หน้าครู (จำลอง — ของจริงต้องล็อกอินครู)</span></div>
+  <h1>หน้าครู</h1>
+
+  <div class="panel">
+    <h2>ตั้งค่าเกม</h2>
+    <label>ระดับความยาก (ใช้กับทุกเกม)</label>
+    <select id="setDiff">
+      <option value="easy">ง่าย</option>
+      <option value="mid">กลาง</option>
+      <option value="hard">ยาก</option>
+    </select>
+    <div class="muted" style="margin-top:6px">
+      ตารางธาตุ — ง่าย: 20 ธาตุแรก + บอกสัญลักษณ์ · กลาง: บอกคาบ · ยาก: บอกแค่ชื่อ<br>
+      ประกอบสาร — ง่าย: การ์ดโชว์ประจุ + มาตรวัดเป็นตัวเลข · กลาง: ซ่อนประจุ มาตรวัดบอกบวก/ลบ · ยาก: ซ่อนทั้งหมด<br>
+      ร้านยาแม่มด — เหมือนประกอบสาร + ระดับยากบอกแค่ชื่อเรียก (เช่น "ดีเกลือ") ไม่บอกชื่อสาร · ยิ่งยากลูกค้ายิ่งใจร้อน<br>
+      ยึดดินแดน (บิงโก) — กระดานเดียวกับเรียงธาตุ · ง่าย: ช่องโชว์สัญลักษณ์ · กลาง: โชว์เลขอะตอม · ยาก: ทั้งตาราง ช่องว่างเปล่า<br>
+      เรียงธาตุ (ตารางเต็ม) — ง่าย: หมู่ 1,2,13–18 มีเลขอะตอมบอก · กลาง: หมู่ 1,2,13–18 ไม่มีเลขบอก · ยาก: ทั้งตารางรวมโลหะทรานซิชัน<br>
+      Zero Charge (ด่านประจุศูนย์) — ง่าย: ใบแจ้งเลือกจากรายการ + โชว์ประจุ · กลาง/ยาก: ใบแจ้งกดไอออน + ซ่อนประจุ
+    </div>
+    <label>ชุดสาร (เกมประกอบสาร)</label>
+    <select id="setPool">
+      <option value="basic">สารพื้นฐาน (ไอออนอะตอมเดี่ยว)</option>
+      <option value="poly">สารที่มีไอออนกลุ่ม</option>
+      <option value="all">ทั้งหมด</option>
+    </select>
+    <label>นักเรียนเห็นผลแบบไหน</label>
+    <select id="setBoard">
+      <option value="self">เห็นแค่คะแนนและอันดับของตัวเอง</option>
+      <option value="top5">เห็นคะแนนตัวเอง + top 5</option>
+      <option value="hidden">ไม่เห็นผล (ใช้เป็นแบบทดสอบ)</option>
+    </select>
+    <label>เปิดตารางธาตุระหว่างเล่นเกมประกอบสาร</label>
+    <select id="setTable">
+      <option value="yes">อนุญาต</option>
+      <option value="no">ไม่อนุญาต</option>
+    </select>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <span class="muted" id="saveMsg"></span><button id="btnSave">บันทึก</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="spread">
+      <h2>คะแนน</h2>
+      <div class="row">
+        <select id="filterGame" style="width:auto"></select>
+        <button class="ghost" id="btnCsv">ดาวน์โหลด CSV</button>
+        <button class="ghost" id="btnClear">ล้างข้อมูล</button>
+      </div>
+    </div>
+    <div class="tablewrap" id="tblWrap"></div>
+  </div>
+
+  <div class="panel">
+    <h2>ข้อที่ผิดบ่อย</h2>
+    <div class="muted" style="margin-bottom:8px">ดูว่านักเรียนยังไม่เข้าใจเรื่องไหน</div>
+    <div id="wrongWrap"></div>
+  </div>
+</div>
+<script src="shared/core.js"></script>
+<script>
+// ตั้งค่า
+const st = getSettings();
+$('setDiff').value = st.difficulty; $('setPool').value = st.pool; $('setBoard').value = st.board; $('setTable').value = st.table;
+$('btnSave').onclick = () => {
+  saveSettings({difficulty:$('setDiff').value, pool:$('setPool').value, board:$('setBoard').value, table:$('setTable').value});
+  $('saveMsg').textContent = 'บันทึกแล้ว';
+};
+
+// ตัวกรองเกม
+$('filterGame').innerHTML = '<option value="">ทุกเกม</option>' +
+  GAMES.filter(g => g.ready).map(g => `<option value="${g.id}">${SUBJECTS[g.subject].name} › ${g.name}</option>`).join('');
+$('filterGame').onchange = renderScores;
+
+function rows(){ return getResults($('filterGame').value || null).sort((a,b) => b.score - a.score); }
+const gameName = id => (gameById(id) || {name:id}).name;
+
+function renderScores(){
+  const all = rows();
+  $('tblWrap').innerHTML = all.length ? `<table>
+    <tr><th>#</th><th>รหัส</th><th>ชื่อ</th><th>เกม</th><th>คะแนน</th><th>ถูก</th><th>ระดับ</th><th>เวลา</th></tr>` +
+    all.map((r,i) => `<tr><td>${i+1}</td><td>${esc(r.studentId)}</td><td>${esc(r.name)}</td><td>${gameName(r.gameId)}</td>
+      <td>${r.score}</td><td>${r.correct}/${r.total}</td><td>${DIFF_TH[r.difficulty] || '-'}</td><td>${fmtTime(r.at)}</td></tr>`).join('') +
+    '</table>' : '<div class="muted">ยังไม่มีใครเล่น</div>';
+  const freq = {};
+  all.forEach(r => r.wrong.forEach(w => { const k = gameName(r.gameId) + ' › ' + w; freq[k] = (freq[k] || 0) + 1; }));
+  const top = Object.entries(freq).sort((a,b) => b[1] - a[1]).slice(0, 10);
+  $('wrongWrap').innerHTML = top.length ? `<table><tr><th>ข้อ</th><th>จำนวนครั้งที่ผิด</th></tr>` +
+    top.map(([w,n]) => `<tr><td>${esc(w)}</td><td>${n}</td></tr>`).join('') + '</table>' : '<div class="muted">ยังไม่มีข้อมูล</div>';
+}
+
+// ดาวน์โหลดคะแนนไปเปิดใน Excel
+$('btnCsv').onclick = () => {
+  const head = ['รหัส','ชื่อ','เกม','คะแนน','ถูก','ทั้งหมด','ระดับ','เวลา','ข้อที่ผิด'];
+  const body = rows().map(r => [r.studentId, r.name, gameName(r.gameId), r.score, r.correct, r.total, DIFF_TH[r.difficulty] || '', fmtTime(r.at), r.wrong.join(' / ')]);
+  const csv = [head, ...body].map(line => line.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type:'text/csv'}));
+  a.download = 'scores.csv'; a.click();
+};
+$('btnClear').onclick = () => { if (confirm('ล้างคะแนนทั้งหมด?')){ clearResults(); renderScores(); } };
+renderScores();
+</script>
+</body>
+</html>

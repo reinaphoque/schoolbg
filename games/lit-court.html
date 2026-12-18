@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ศาลวรรณคดี</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+/* ============================================================
+   ศาลวรรณคดี — โต้วาทีในศาล สวมบทตัวละครวรรณคดี (ออนไลน์ คุยด้วยเสียง)
+   ธีม: ศาลโบราณ ตู้พระธรรมลายรดน้ำ — รักดำ ทองคำเปลว ชาด สมุดข่อย
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Chonburi&display=swap');
+body.court{
+  --lac:#241B15; --lac2:#3A2B20; --gold:#C99A3B; --gold-dark:#93702A; --gold-soft:#F5E9C8;
+  --cinn:#A3342A; --cinn-dark:#74221B; --khoi:#F3E8CF;
+  --pla:#B5532E; --pla-bg:#F7E0D3; --def:#2F6F6A; --def-bg:#D9EEEA;
+  --accent:var(--cinn); --accent-dark:var(--cinn-dark); --accent-soft:#F6DAD5; --accent-ink:var(--cinn-dark);
+}
+body.court .wrap{max-width:1180px}
+.ch{font-family:'Chonburi', var(--font-head);font-weight:400;letter-spacing:.2px}
+
+/* ป้ายศาล */
+.sign{background:var(--lac);color:var(--gold-soft);border-radius:14px;padding:14px 20px;text-align:center;border:3px solid var(--gold);box-shadow:inset 0 0 0 3px var(--lac),inset 0 0 0 4px var(--gold-dark)}
+.sign h1{font:400 40px/1.2 'Chonburi', var(--font-head);color:var(--gold);margin:0}
+.sign .sub{font-size:14px;color:#D9C9A0}
+body.trial .sign{padding:8px 16px}
+body.trial .sign h1{font-size:26px}
+
+/* บัลลังก์: ช่วงเวลา + ธูป */
+.bench{background:var(--lac);color:var(--gold-soft);border-radius:14px;padding:14px 18px;margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:8px 18px;align-items:center}
+.bench .phase{font:400 24px/1.25 'Chonburi', var(--font-head);color:var(--gold)}
+.bench .who{font-size:14.5px;color:#E7D9B5}
+.bench .ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.bench button.ghost{background:var(--lac2);color:var(--gold-soft);box-shadow:0 3px 0 #000, inset 0 0 0 2px var(--gold-dark)}
+.incense{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.stick{flex:1;height:8px;border-radius:99px;background:#4A3A2C;position:relative;overflow:visible}
+.stick>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#8C6A3F,#B88B52)}
+.stick>i::after{content:'';position:absolute;right:-3px;top:-2px;width:12px;height:12px;border-radius:99px;background:#FF7A3D;box-shadow:0 0 10px 3px rgba(255,122,61,.65)}
+.stick.out>i::after{display:none}
+.clock{font:500 15px var(--font-head);min-width:120px;text-align:right;color:var(--gold-soft)}
+
+/* ผังคู่ความ */
+.parties{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:12px}
+.pt-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13.5px;line-height:1.4}
+.pt-card b{font:500 15px var(--font-head)}
+.pt-card.p{border-left:6px solid var(--pla)}.pt-card.d{border-left:6px solid var(--def)}.pt-card.j{border-left:6px solid var(--gold)}.pt-card.w{border-left:6px solid #8C7F6E}
+.pt-card.me{outline:3px solid var(--gold);outline-offset:1px}
+
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.bench{grid-template-columns:1fr}.bench .ctrl{justify-content:flex-start}}
+
+/* การ์ดบทของฉัน */
+.role{background:var(--khoi);border:3px solid var(--gold);border-radius:14px;padding:16px;margin-top:16px;box-shadow:inset 0 0 0 2px var(--khoi),inset 0 0 0 3px var(--gold-dark)}
+.role .rt{font-size:13px;color:var(--muted)}
+.role .rn{font:400 28px/1.2 'Chonburi', var(--font-head)}
+.sidepill{display:inline-block;font:500 13px var(--font-head);padding:2px 12px;border-radius:99px}
+.sidepill.p{background:var(--pla-bg);color:var(--pla)}.sidepill.d{background:var(--def-bg);color:var(--def)}.sidepill.n{background:#EEE6D6;color:#6F675C}
+.secret{background:var(--lac);color:var(--gold-soft);border-radius:10px;padding:10px 12px;margin-top:10px}
+.secret .lbl{font-size:12.5px;color:#BFAE86}
+.secret b{color:var(--gold)}
+.trick{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed rgba(201,154,59,.35)}
+.trick:first-of-type{border-top:none}
+.tier{flex:none;font:500 12px var(--font-head);padding:1px 8px;border-radius:99px;background:var(--gold);color:var(--lac)}
+.worm{background:var(--cinn);color:#fff;border-radius:10px;padding:10px 12px;margin-top:10px}
+.worm.dead{background:#6F675C;text-decoration:line-through}
+
+/* วาจาต้องห้าม (เฉพาะตระลาการ) */
+.jot{display:grid;gap:8px;margin-top:6px}
+.jot .w{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--lac2);border-radius:10px;padding:8px}
+.jot .w b{font:400 18px 'Chonburi', var(--font-head);color:var(--gold);min-width:84px}
+.jot .w button{padding:6px 10px;font-size:13.5px;background:var(--khoi);color:var(--ink);box-shadow:0 3px 0 var(--gold-dark)}
+.jot .w button .n{display:inline-block;min-width:18px;margin-left:4px;border-radius:99px;background:var(--cinn);color:#fff;font-size:12px}
+
+/* ท่วงทีตัวละคร (เปิด) */
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}
+.actcol{border-radius:12px;padding:10px 12px}
+.actcol.p{background:var(--pla-bg)}.actcol.d{background:var(--def-bg)}
+.actcol h3{margin:0 0 6px;font-size:16px}
+.act{background:#fff;border-radius:8px;padding:6px 10px;margin-top:6px;font-size:14.5px}
+
+/* ปุ่มใหญ่ */
+.big-btn{font:400 22px 'Chonburi', var(--font-head)!important;padding:12px 22px!important}
+.objbtn{background:var(--cinn)}
+.wormbtn{background:var(--lac);box-shadow:0 4px 0 #000;color:var(--gold-soft)}
+.tauntbtn{background:var(--gold);color:var(--lac);box-shadow:0 4px 0 var(--gold-dark)}
+
+/* ป้ายประกาศเต็มจอ */
+.flash{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(36,27,21,.35);animation:fadeOut 1.6s forwards}
+.flash span{font:400 64px/1.2 'Chonburi', var(--font-head);color:var(--gold-soft);background:var(--cinn);padding:10px 36px;border:5px solid var(--gold);border-radius:12px;text-align:center;max-width:90vw;animation:slam .35s cubic-bezier(.2,1.6,.4,1)}
+.flash small{display:block;font:500 22px var(--font-head);color:#fff}
+@keyframes slam{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fadeOut{0%,75%{opacity:1}100%{opacity:0}}
+
+.alertbox{border:3px solid var(--cinn);background:#fff;border-radius:12px;padding:12px 14px;margin-top:12px}
+.log{margin-top:6px;font-size:14px;max-height:260px;overflow:auto}
+.log div{padding:5px 0;border-top:1px dashed var(--line)}
+.chat{max-height:170px;overflow:auto;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0}
+.chat div{padding:2px 0}
+.votebtns{display:flex;gap:6px}
+.votebtns button{padding:5px 12px;font-size:14px}
+.on-yes{background:var(--green)!important;color:#fff!important;box-shadow:0 3px 0 var(--green-dark)!important}
+.on-no{background:var(--err)!important;color:#fff!important;box-shadow:0 3px 0 var(--red-dark)!important}
+.scoretable td,.scoretable th{vertical-align:top}
+.scoretable .tot{font:500 20px var(--font-head)}
+.why{font-size:13px;color:var(--muted)}
+.plus{color:#2E7D4F}.minus{color:var(--err)}
+.demobar{margin-top:18px;border:2px dashed var(--gold-dark);border-radius:12px;padding:10px 14px;background:rgba(245,233,200,.55);font-size:14px}
+.demobar select{width:auto;padding:5px 8px}
+.tourbar{position:sticky;bottom:10px;z-index:40;margin-top:18px;background:var(--lac);color:var(--gold-soft);border:3px solid var(--gold);border-radius:14px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.tourbar .cap{font-size:17px;line-height:1.55}
+.tourbar .cap b{color:var(--gold)}
+.tourbar .meta{font-size:13px;color:#BFAE86}
+.tourbar button.ghost{background:var(--lac2);color:var(--gold-soft);box-shadow:0 3px 0 #000, inset 0 0 0 2px var(--gold-dark)}
+.tour-hl{outline:4px solid #FF7A3D!important;outline-offset:4px;border-radius:12px;animation:hl 1.2s ease-in-out infinite alternate}
+@keyframes hl{from{outline-color:#FF7A3D}to{outline-color:rgba(255,122,61,.35)}}
+.quotebox{background:var(--khoi);border:2px solid var(--gold);border-radius:10px;padding:8px 10px;margin-top:8px}
+.quotebox label{margin:0 0 6px;color:var(--ink)}
+.jotlist{margin-top:8px;font-size:13.5px;text-align:left}
+.jotlist>div>span:first-child{display:block}
+.jotlist>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed var(--line)}
+.jotlist button{padding:4px 10px;font-size:13px}
+.jotlist.big{font-size:15px}
+/* จอเดียวไม่ต้องเลื่อน: ตอนอยู่ในศาล ใช้ความสูงเต็มจอ แต่ละคอลัมน์เลื่อนในตัวเอง */
+@media(min-width:1000px){
+  body.trial{padding:8px;min-height:0}
+  body.trial .wrap{max-width:1500px;height:calc(100vh - 16px);display:flex;flex-direction:column;padding:10px 16px 12px}
+  body.trial .topbar{margin:0 0 4px}
+  body.trial .sign{display:none}
+  body.trial #app{flex:1;min-height:0}
+  body.trial .demobar{margin-top:8px;padding:6px 12px}
+  body.trial .demobar .muted{display:none}
+  .courtroom{display:flex;flex-direction:column;height:100%;min-height:0}
+  .courtroom .parties{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:0}
+  .courtroom .pt-card{padding:5px 9px;font-size:12.5px}
+  .courtroom .pt-card b{font-size:14px}
+  .courtroom .bench{margin-top:8px;padding:8px 16px;gap:4px 16px}
+  .courtroom .bench .phase{font-size:21px}
+  .main{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-top:8px}
+  .main.one{grid-template-columns:1fr}
+  .col{overflow:auto;min-height:0;padding:3px 4px 6px}
+  .col>.panel:first-child,.col>.role:first-child,.col>.alertbox:first-child{margin-top:0}
+  .col .panel{padding:12px 14px;margin-top:10px}
+  .col .role{padding:12px 14px}
+  .col .role .rn{font-size:24px}
+  .col .acts{grid-template-columns:1fr;gap:8px}
+  .col .act{font-size:13.5px;padding:5px 9px;margin-top:4px}
+  .col .log{max-height:none}
+  .col .big-btn{font-size:19px!important;padding:9px 18px!important}
+}
+.seat{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+</style>
+</head>
+<body class="court">
+<div class="wrap">
+  <div class="topbar"><a href="../subject.html?s=lang">← ภาษา</a><span class="tag" id="playerTag"></span></div>
+  <div class="sign"><h1>ศาลวรรณคดี</h1><div class="sub" id="signSub">ความขุนช้าง ฟ้อง ขุนแผน · โต้วาทีด้วยเสียง 5–6 คน</div></div>
+  <main id="app"></main>
+  <div class="demobar" id="demobar"></div>
+</div>
+<script src="../shared/core.js"></script>
+<script src="../shared/howto.js"></script>
+<script>
+// ============================================================
+// ข้อมูลความ (เบต้า: ขุนช้างขุนแผนความเดียว)
+// ⚠ เนื้อเรื่องย่อ ท่วงที และกลอุบาย เป็นร่าง ต้องตรวจกับหนังสือเรียนวรรณคดีวิจักษ์ก่อนใช้จริง
+// เพิ่มความใหม่ = เพิ่ม object ใน CASES
+// ============================================================
+const CASES = {
+  kc1: {
+    title:'ขุนช้าง ฟ้อง ขุนแผน', charge:'ข้อหาแย่งชิงนางวันทอง',
+    brief:'ขุนช้างร้องว่าขุนแผนพรากนางวันทองไปจากเรือนของตน ทั้งที่นางอยู่กินกับขุนช้างมาหลายปี ฝ่ายขุนแผนแย้งว่านางเป็นเมียตนมาก่อน ตระลาการต้องวินิจฉัยว่าฝ่ายใดให้เหตุผลน่าฟังกว่า',
+    recap:[
+      'ขุนแผน (พลายแก้ว) ได้นางวันทอง (พิมพิลาไลย) เป็นเมีย แล้วต้องไปทัพ',
+      'ขุนช้างอ้างว่าขุนแผนตายในศึก นางศรีประจันจึงยกนางวันทองให้ขุนช้าง',
+      'ขุนแผนกลับมาพร้อมนางลาวทอง แล้วผิดใจกับนางวันทอง',
+      'ภายหลังขุนแผนลอบขึ้นเรือนขุนช้าง พานางวันทองหนีเข้าป่า',
+      'พลายงาม ลูกของขุนแผนกับนางวันทอง โตขึ้นมาพาแม่กลับไปจากบ้านขุนช้าง',
+    ],
+    chars:{judge:'ตระลาการ', pla:'ขุนช้าง', plaL:'นางศรีประจัน', def:'ขุนแผน', defL:'นางทองประศรี', wit:'นางวันทอง'},
+    sides:{p:'ฝั่งขุนช้าง', d:'ฝั่งขุนแผน'},
+    words:['รวย','หล่อ','หัวล้าน','รัก','เจ้าชู้','ทัพ','เมีย','ลูก'],
+    acts:{
+      pla:['น้อยใจเรื่องหัวล้านให้ทุกคนเห็นใจ','อวดว่าเลี้ยงดูนางวันทองอย่างดีไม่ให้ลำบาก','ใช้สรรพนาม ข้า / เจ้า ตลอดทั้งความ','ทวงบุญคุณที่เคยช่วยนางศรีประจัน','ประชดประชันขุนแผนอย่างคนขี้อิจฉา','คร่ำครวญขอความเห็นใจจากตระลาการ'],
+      def:['อวดว่ารบเก่ง มีวิชาอาคม','ยกเรื่องนางลาวทองขึ้นมาแก้ตัว','วิงวอนตระลาการด้วยถ้อยคำซึ้งๆ','พูดถึงม้าสีหมอกหรือดาบฟ้าฟื้นอย่างภาคภูมิ','ใช้สรรพนาม ข้า / เจ้า ตลอดทั้งความ','โอ่ว่านางวันทองรักตนมาก่อน'],
+    },
+  },
+};
+// กลอุบายของทนาย: สุ่มระดับละ 1 ใบ
+const TRICKS = {
+  1:['ยกเหตุการณ์จากในเรื่องมาอ้าง 1 ตอน','เรียกตัวละครด้วยชื่อเดิม เช่น พลายแก้ว หรือ พิมพิลาไลย','พูดถึงตัวละครที่ไม่ได้อยู่ในความ 1 ตัว','ถามคำถามพยานกลาง 1 ข้อ'],
+  2:['ยกเหตุการณ์จากในเรื่องมาอ้าง 2 ตอนที่ต่างกัน','ถามค้านคู่ความฝั่งตรงข้าม 2 ข้อ','อธิบายว่าคนสมัยนั้นคิดแบบไหน 1 ครั้ง','ปิดความด้วยประโยคคล้องจอง'],
+  3:['ทำให้ฝั่งตรงข้ามหลุดพูดว่า "ก็จริง"','ทำให้พยานกลางพูดเข้าข้างฝั่งเรา','ยกกลอนหรือวลีจากในเรื่องมาอ้างได้ตรง','ทำให้คู่ความฝั่งตรงข้ามยอมรับความผิดพลาดของตัวเอง'],
+};
+// ยั่วโทสะของพยานกลาง (ฟังจากเสียงได้)
+const TAUNTS = ['ทำให้ใครก็ได้หัวเราะ','ทำให้ใครก็ได้ขึ้นเสียงหรือหัวร้อน','ทำให้ใครก็ได้พูดแทรกคนอื่น','ทำให้ใครก็ได้ถอนหายใจดังๆ','ทำให้ใครก็ได้พูด "เอ่อ…" ติดกัน 3 ครั้ง','ทำให้ใครก็ได้เรียกชื่อตัวละครผิด','ทำให้ใครก็ได้หลุดพูดภาษาอังกฤษ','ทำให้ใครก็ได้เงียบไปเกิน 5 วินาที','ทำให้ใครก็ได้พูดว่า "ไม่ใช่!"'];
+
+const ROLES = {
+  judge:{t:'ผู้ตัดสินความ', side:null, cls:'j'},
+  pla:{t:'โจทก์', side:'p', cls:'p'}, plaL:{t:'ทนายโจทก์', side:'p', cls:'p'},
+  def:{t:'จำเลย', side:'d', cls:'d'}, defL:{t:'ทนายจำเลย', side:'d', cls:'d'},
+  wit:{t:'พยานกลาง', side:null, cls:'w'},
+};
+const ROLE_ORDER = ['judge','pla','plaL','def','defL','wit'];
+const PARTY = {pla:1, def:1}, LAWYER = {plaL:1, defL:1};
+
+// ช่วงเวลา (วินาที) ตามความยาวที่ตั้ง · ธูป 1 ดอก = 2 นาที
+const TIMES = {
+  short: {sue:30, answer:30, debate1:120, recess:20, debate2:120, closing:60},
+  normal:{sue:45, answer:45, debate1:150, recess:30, debate2:150, closing:90},
+  long:  {sue:60, answer:60, debate1:210, recess:45, debate2:210, closing:120},
+};
+const PHASES = {
+  roles:  {n:'รับบท', who:'ทุกคนอ่านบทของตัวเอง แล้วกด "พร้อม"'},
+  sue:    {n:'ยื่นฟ้อง', who:s => `โจทก์ (${cname(s,'pla')}) อ่านคำฟ้องคนเดียว`},
+  answer: {n:'แก้ฟ้อง', who:s => `จำเลย (${cname(s,'def')}) ตอบคำฟ้องคนเดียว`},
+  debate1:{n:'อภิปรายครั้งที่ 1', who:'เปิดให้ทุกคนพูด · เรียกพยาน ซักถาม ถามค้าน ขอทัดทานได้'},
+  recess: {n:'พักศาล', who:'ตระลาการตั้งประเด็นของศาล · แต่ละฝั่งพิมพ์คุยลับกันได้'},
+  debate2:{n:'อภิปรายครั้งที่ 2', who:'ตอบประเด็นของศาลก่อน แล้วเถียงต่อ · จับหนอนบ่อนไส้ได้แล้ว'},
+  closing:{n:'แถลงปิดความ', who:'ทนายโจทก์พูดก่อน แล้วต่อด้วยทนายจำเลย'},
+  verdict:{n:'พิพากษา', who:'ตระลาการตัดสินว่าฝ่ายใดชนะความ'},
+  reveal: {n:'แฉความ', who:'เปิดทุกความลับ แล้วนับเบี้ย'},
+};
+const FLOW = ['roles','sue','answer','debate1','recess','debate2','closing','verdict','reveal'];
+const TALK = {sue:1, answer:1, debate1:1, recess:1, debate2:1, closing:1};
+const cname = (s, role) => { const pid = pidOf(s, role); return pid ? `${CASES[s.caseId].chars[role]} · ${pname(s, pid)}` : CASES[s.caseId].chars[role]; };
+
+// ============================================================
+// ห้อง (ตอนนี้ซิงก์ผ่าน localStorage ระหว่างแท็บในเครื่องเดียว)
+// ของจริง: เปลี่ยนแค่ Net ให้คุยกับ Firebase · โค้ดส่วนอื่นไม่ต้องแก้
+// ============================================================
+const KEY = code => 'court_room_' + code;
+const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('lit-court') : null;
+const Net = {
+  get(code){ return code === 'TOUR' ? TOUR.state : storeGet(KEY(code), null); },
+  set(code, s){ if (code === 'TOUR'){ TOUR.state = s; return; } storeSet(KEY(code), s); if (bc) bc.postMessage(code); },
+  update(code, fn){ const s = Net.get(code); if (!s) return; fn(s); s.v = (s.v || 0) + 1; Net.set(code, s); render(); },
+  on(cb){
+    window.addEventListener('storage', e => { if (ME.room && e.key === KEY(ME.room)) cb(); });
+    if (bc) bc.onmessage = e => { if (e.data === ME.room) cb(); };
+  },
+};
+// ตัวตนของแท็บนี้ (แต่ละแท็บ = ผู้เล่น 1 คน) · view = ดูจากมุมของใคร (โหมดสาธิต)
+const ME = Object.assign({room:null, pid:null, view:null}, JSON.parse(sessionStorage.getItem('court_me') || '{}'));
+const saveMe = () => ME.room === 'TOUR' || sessionStorage.setItem('court_me', JSON.stringify(ME));
+const uid = () => Math.random().toString(36).slice(2, 8);
+const VIEW = () => ME.view || ME.pid;
+
+const pidOf = (s, role) => Object.keys(s.roles || {}).find(p => s.roles[p] === role);
+const pname = (s, pid) => (s.players.find(p => p.pid === pid) || {name:'?'}).name;
+const roleOf = (s, pid) => s.roles && s.roles[pid];
+const sideOf = (s, pid) => { const r = roleOf(s, pid); return r ? ROLES[r].side : null; };
+const now = () => Date.now();
+const pick = (a, n) => shuffle(a).slice(0, n);
+function log(s, txt, kind = '', extra = {}){ s.log.push(Object.assign({t:now(), txt, kind}, extra)); }
+
+// ============================================================
+// เริ่มต้น
+// ============================================================
+const me = requirePlayer('../') || {name:'', id:''};
+$('playerTag').textContent = `${me.name} (${me.id})`;
+const qs = new URLSearchParams(location.search);
+let seenLog = -1;
+let JOTDRAFT = null;   // ตระลาการกำลังจดใคร คำไหน (อยู่แค่ในเครื่องตระลาการ)
+
+function newRoom(name){
+  const code = Array.from({length:4}, () => 'กขคงจฉชซญฎฐดตถทธนบปผพฟภมยรลวศสหอฮ'[Math.floor(Math.random() * 33)]).join('');
+  const pid = uid();
+  Net.set(code, {code, v:1, host:pid, caseId:'kc1', phase:'lobby',
+    set:{words:3, worm:'on', time:'normal'},
+    players:[{pid, name}], log:[]});
+  Object.assign(ME, {room:code, pid, view:null}); saveMe(); render();
+}
+function joinRoom(code, name){
+  const s = Net.get(code);
+  if (!s) return 'ไม่พบห้องนี้ · ต้องเปิดในเบราว์เซอร์เดียวกัน (เดโมยังไม่ต่อเน็ต)';
+  if (s.phase !== 'lobby') return 'ห้องนี้ออกศาลไปแล้ว';
+  if (s.players.length >= 6) return 'ห้องเต็มแล้ว (6 คน)';
+  const pid = uid();
+  Net.update(code, x => x.players.push({pid, name}));
+  Object.assign(ME, {room:code, pid, view:null}); saveMe(); render();
+  return '';
+}
+
+// แจกบท · สุ่มของลับ
+function deal(s){
+  const C = CASES[s.caseId];
+  const ids = shuffle(s.players.map(p => p.pid));
+  s.roles = {}; ids.forEach((pid, i) => s.roles[pid] = ROLE_ORDER[i]);
+  s.words = pick(C.words, +s.set.words);
+  s.acts = {pla:pick(C.acts.pla, 3), def:pick(C.acts.def, 3)};
+  s.tricks = {plaL:[1,2,3].map(t => ({tier:t, txt:pick(TRICKS[t], 1)[0]})), defL:[1,2,3].map(t => ({tier:t, txt:pick(TRICKS[t], 1)[0]}))};
+  // หนอนบ่อนไส้: ไม่เกิน 1 คน หรืออาจไม่มีเลย (ประมาณครึ่งต่อครึ่ง)
+  s.worm = s.set.worm === 'on' && Math.random() < .5 ? pidOf(s, Math.random() < .5 ? 'plaL' : 'defL') : null;
+  s.accuse = {};       // {pla:{ok}, def:{ok}}
+  s.wormCaught = false;
+  const hasWit = !!pidOf(s, 'wit');
+  s.wit = hasWit ? {side:Math.random() < .5 ? 'p' : 'd', card:pick(TAUNTS, 1)[0], used:[]} : null;
+  s.taunts = []; s.jots = []; s.objs = []; s.chat = {p:[], d:[]}; s.issue = '';
+  s.ready = {}; s.verdict = null; s.guesses = {}; s.confirm = {plaL:[0,0,0], defL:[0,0,0]}; s.votes = {};
+  s.rstep = 0;
+}
+function goPhase(s, ph){
+  s.phase = ph;
+  const T = TIMES[s.set.time];
+  s.ends = T[ph] ? now() + T[ph] * 1000 : null;
+  s.dur = T[ph] || 0;
+  if (ph === 'debate2' && s.wit && s.wit.used.length < 3) s.wit.card = pick(TAUNTS.filter(t => !s.wit.used.includes(t) && t !== s.wit.card), 1)[0];
+  if (ph !== 'roles') log(s, `— ${PHASES[ph].n} —`, 'phase');
+  if (ph === 'reveal') s.rstep = 0;
+}
+const rsteps = s => [s.wit && 'guess', 'words', s.set.worm === 'on' && 'worm', 'confirm', 'vote', 'score'].filter(Boolean);
+
+// ============================================================
+// คิดเบี้ย
+// ============================================================
+function tally(s){
+  const out = {}; s.players.forEach(p => out[p.pid] = {tot:0, why:[]});
+  const add = (pid, n, why) => { if (!out[pid] || !n) return; out[pid].tot += n; out[pid].why.push(`${why} ${n > 0 ? '+' : ''}${n}`); };
+  const W = s.verdict, J = pidOf(s, 'judge');
+  // วาจาต้องห้าม
+  const good = s.jots.filter(j => !j.rej), bad = s.jots.length - good.length;
+  good.forEach(j => add(j.pid, -1, `พินัย "${j.word}"`));
+  add(J, Math.min(7, good.length), `จดวาจาต้องห้าม ${good.length} ครั้ง`);
+  if (s.words.every(w => good.some(j => j.word === w))) add(J, 3, 'ครบทุกคำ');
+  add(J, -bad, 'จดมั่ว');
+  // ทัดทาน
+  s.objs.filter(o => o.st === 'up').forEach(o => add(o.by, 1, 'ทัดทานฟังขึ้น'));
+  // คู่ความ
+  ['pla','def'].forEach(r => {
+    const pid = pidOf(s, r); if (!pid) return;
+    if (ROLES[r].side === W) add(pid, 3, 'ชนะความ');
+    s.acts[r].forEach((a, i) => { if (actPass(s, r, i)) add(pid, 2, 'ท่วงทีผ่าน'); });
+    const ac = s.accuse[r]; if (ac) add(pid, ac.ok ? 2 : -2, ac.ok ? 'จับหนอนได้' : 'กล่าวหาผิด');
+  });
+  // ทนาย
+  ['plaL','defL'].forEach(r => {
+    const pid = pidOf(s, r); if (!pid) return;
+    const side = ROLES[r].side;
+    if (pid === s.worm && !s.wormCaught){ if (side !== W) add(pid, 4, 'หนอนบ่อนไส้สำเร็จ'); }
+    else if (side === W) add(pid, 3, 'ชนะความ');
+    s.tricks[r].forEach((t, i) => { if (s.confirm[r][i]) add(pid, t.tier, 'กลอุบาย'); });
+  });
+  // พยานกลาง
+  const Wt = pidOf(s, 'wit');
+  if (Wt){
+    if (s.wit.side === W) add(Wt, 3, 'ฝั่งที่ฝักใฝ่ชนะ');
+    s.taunts.forEach(t => add(Wt, t.st === 'rej' ? -1 : 2, t.st === 'rej' ? 'ยั่วมั่ว' : 'ยั่วสำเร็จ'));
+    const g = Object.entries(s.guesses);
+    const right = g.filter(([, v]) => v === s.wit.side).map(([k]) => k);
+    right.forEach(pid => add(pid, 1, 'ทายใจถูก'));
+    if (g.length && !right.length) add(Wt, 1, 'ไม่มีใครทายถูก');
+  }
+  return out;
+}
+// ท่วงทีผ่าน = โหวตผ่านเกินครึ่งของคนที่โหวต (เจ้าของการ์ดไม่โหวต)
+function actPass(s, r, i){
+  const key = r + i; let y = 0, n = 0;
+  Object.entries(s.votes).forEach(([voter, v]) => { if (voter !== pidOf(s, r) && key in v){ v[key] ? y++ : n++; } });
+  return y > (y + n) / 2;
+}
+
+// ============================================================
+// แสดงผล
+// ============================================================
+function render(){
+  const s = ME.room ? Net.get(ME.room) : null;
+  document.body.classList.toggle('trial', !!s && s.phase !== 'lobby');
+  // รักษาค่าในช่องพิมพ์ระหว่างวาดใหม่
+  const a = document.activeElement, keep = a && a.id && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') ? {id:a.id, v:a.value, ss:a.selectionStart} : null;
+  const vals = {}; document.querySelectorAll('#app input[id],#app textarea[id]').forEach(i => vals[i.id] = i.value);
+  if (!s){ ME.room = null; saveMe(); $('app').innerHTML = viewEntry(); }
+  else if (s.phase === 'lobby') $('app').innerHTML = viewLobby(s);
+  else $('app').innerHTML = viewCourt(s);
+  Object.entries(vals).forEach(([id, v]) => { const el = $(id); if (el && el.type !== 'radio' && !el.dataset.fresh) el.value = v; });
+  if (keep){ const el = $(keep.id); if (el){ el.focus(); try { el.setSelectionRange(keep.ss, keep.ss); } catch(e){} } }
+  document.querySelectorAll('.chat').forEach(c => c.scrollTop = c.scrollHeight);
+  renderDemo(s);
+  if (s) flashNew(s);
+  tick();
+}
+
+function viewEntry(){
+  const code = qs.get('room') || '';
+  return `<div class="cols" style="margin-top:16px">
+    <div class="panel"><h2 class="ch">วิธีเล่น</h2>
+      <div class="step"><span class="n">1</span><div>เปิดห้องเสียง (Discord / Meet) แล้วทุกคนเข้าห้องเดียวกันในเกม <b>5 คน</b> หรือ <b>6 คน</b></div></div>
+      <div class="step"><span class="n">2</span><div>เกมสุ่มบท: <b>ตระลาการ</b> · <b>โจทก์</b> + ทนาย · <b>จำเลย</b> + ทนาย · คนที่ 6 เป็น <b>พยานกลาง</b> ทุกบทเป็นตัวละครในเรื่อง</div></div>
+      <div class="step"><span class="n">3</span><div>เถียงกัน 2 รอบ มีพักศาลคั่น · ใครก็ <b>ขอทัดทาน!</b> ได้ · ตระลาการตัดสินว่าฝ่ายใดชนะความ</div></div>
+      <div class="step"><span class="n">4</span><div>ทุกบทมี<b>เกมซ้อน</b>: ตระลาการล่อวาจาต้องห้าม · ทนายมีกลอุบาย (อาจเป็นหนอนบ่อนไส้) · คู่ความต้องเล่นท่วงทีตัวละคร · พยานกลางแอบฝักใฝ่และยั่วโทสะ</div></div>
+      <div class="step"><span class="n">5</span><div>จบความแล้ว <b>แฉความ</b> นับเบี้ย ใครเบี้ยมากสุดชนะ ไม่ใช่ฝั่งที่ชนะความ</div></div>
+    </div>
+    <div class="panel"><h2 class="ch">เข้าศาล</h2>
+      <label for="inName">ชื่อในเกม</label><input id="inName" maxlength="14" value="${esc(me.name || '')}">
+      <div class="row" style="margin-top:14px"><button data-act="create">ตั้งศาลใหม่</button><button class="ghost" data-act="tour">ดูวิธีเล่นทีละขั้น</button></div>
+      <label for="inCode" style="margin-top:18px">หรือเข้าห้องที่มีอยู่ (รหัส 4 ตัว)</label>
+      <div class="row"><input id="inCode" maxlength="4" value="${esc(code)}" style="flex:1"><button class="ghost" data-act="join">เข้าห้อง</button></div>
+      <div class="err" id="joinErr"></div>
+      <p class="muted" style="margin-top:14px">เดโมนี้ซิงก์ระหว่างแท็บในเบราว์เซอร์เดียวกัน · เปิดแท็บละ 1 คน หรือใช้โหมดสาธิตด้านล่างเพื่อสลับดูทุกมุมในแท็บเดียว</p>
+    </div></div>`;
+}
+
+function viewLobby(s){
+  const host = s.host === VIEW();
+  const link = location.href.split('?')[0] + '?room=' + encodeURIComponent(s.code);
+  const opt = (k, v, t) => `<button type="button" class="${String(s.set[k]) === String(v) ? '' : 'ghost'}" ${host ? `data-act="set" data-k="${k}" data-v="${v}"` : 'disabled'}>${t}</button>`;
+  const n = s.players.length;
+  return `<div class="cols" style="margin-top:16px">
+    <div class="panel"><div class="spread"><h2 class="ch" style="margin:0">ห้อง ${esc(s.code)}</h2><span class="tag">${n}/6 คน</span></div>
+      ${s.players.map(p => `<div class="seat"><span>${esc(p.name)}${p.pid === s.host ? ' <span class="tag">เจ้าของห้อง</span>' : ''}${p.pid === VIEW() ? ' <span class="tag">คุณ</span>' : ''}</span>${host && p.pid !== s.host ? `<button class="ghost" style="padding:5px 10px;font-size:13px" data-act="kick" data-p="${p.pid}">เอาออก</button>` : ''}</div>`).join('')}
+      <p class="muted">ชวนเพื่อนเข้าห้อง: ส่งรหัส <b>${esc(s.code)}</b> หรือ <a href="${esc(link)}" target="_blank">เปิดลิงก์นี้ในแท็บใหม่</a></p>
+      <p class="muted">${n < 5 ? `ต้องมีอย่างน้อย 5 คน (ขาดอีก ${5 - n})` : n === 5 ? 'ครบ 5 คนแล้ว · ถ้ามีคนที่ 6 จะได้เป็นพยานกลาง' : 'ครบ 6 คน มีพยานกลาง'}</p>
+      ${host ? `<button class="big-btn" data-act="start" ${n < 5 ? 'disabled' : ''}>ออกศาล</button>` : '<p class="muted">รอเจ้าของห้องออกศาล…</p>'}
+    </div>
+    <div class="panel"><h2 class="ch">ตั้งศาล</h2>
+      <label>ความ</label><div class="row"><button type="button">${esc(CASES[s.caseId].title)}</button><span class="muted">${esc(CASES[s.caseId].charge)}</span></div>
+      <label>จำนวนวาจาต้องห้ามของตระลาการ</label><div class="row">${opt('words',2,'2 คำ')}${opt('words',3,'3 คำ')}${opt('words',4,'4 คำ')}</div>
+      <label>หนอนบ่อนไส้ (ทนายที่แอบอยากให้ฝั่งตัวเองแพ้)</label><div class="row">${opt('worm','on','มี (อาจสุ่มไม่ออก)')}${opt('worm','off','ไม่มี')}</div>
+      <label>ความยาว</label><div class="row">${opt('time','short','สั้น ~6 นาที')}${opt('time','normal','ปกติ ~8 นาที')}${opt('time','long','ยาว ~12 นาที')}</div>
+      ${host ? '' : '<p class="muted">เจ้าของห้องเป็นคนตั้งค่า</p>'}
+    </div></div>`;
+}
+
+function partiesHTML(s){
+  const C = CASES[s.caseId];
+  return `<div class="parties">${ROLE_ORDER.filter(r => pidOf(s, r)).map(r => {
+    const pid = pidOf(s, r);
+    return `<div class="pt-card ${ROLES[r].cls}${pid === VIEW() ? ' me' : ''}"><b>${esc(C.chars[r])}</b><br>${ROLES[r].t} · ${esc(pname(s, pid))}</div>`;
+  }).join('')}</div>`;
+}
+
+function benchHTML(s){
+  const P = PHASES[s.phase], judge = roleOf(s, VIEW()) === 'judge';
+  const who = typeof P.who === 'function' ? P.who(s) : P.who;
+  const i = FLOW.indexOf(s.phase), next = FLOW[i + 1];
+  let ctrl = '';
+  if (judge && s.phase === 'roles') ctrl = `<button data-act="next">ออกศาล · จุดธูป</button>`;
+  else if (judge && TALK[s.phase]) ctrl = `<button class="ghost" data-act="more">+30 วิ</button><button data-act="next">ไป: ${PHASES[next].n}</button>`;
+  return `<div class="bench"><div><div class="who" style="font-size:12.5px;color:#BFAE86">ความ${esc(CASES[s.caseId].title)} · ${esc(CASES[s.caseId].charge)}</div><div class="phase">${P.n}</div><div class="who">${esc(who)}</div></div>
+    <div class="ctrl">${ctrl}</div>
+    ${s.ends ? `<div class="incense"><div class="stick" id="stick"><i></i></div><div class="clock" id="clock"></div></div>` : ''}</div>`;
+}
+
+function viewCourt(s){
+  const C = CASES[s.caseId], v = VIEW(), r = roleOf(s, v);
+  $('signSub').textContent = `ความ${C.title} · ${C.charge}`;
+  if (s.phase === 'reveal') return `<div class="courtroom">${partiesHTML(s)}${benchHTML(s)}<div class="main one"><div class="col">${viewReveal(s)}</div></div></div>`;
+  const left = [];
+  if (s.phase === 'roles') left.push(viewRoles(s));
+  else {
+    left.push(actionsHTML(s));
+    left.push(`<div class="panel"><h2 class="ch">บันทึกศาล</h2><div class="log">${s.log.slice().reverse().map(l => `<div>${l.kind === 'phase' ? `<b>${esc(l.txt)}</b>` : esc(l.txt)}</div>`).join('') || '<div class="muted">ยังไม่มี</div>'}</div></div>`);
+  }
+  const actsOpen = `<div class="panel"><h2 class="ch" style="margin:0">ท่วงทีตัวละคร</h2><div class="muted">การ์ดเปิด ทุกคนเห็น · ตอนจบทั้งห้องโหวตว่าอินจริงไหม</div>
+    <div class="acts">${['pla','def'].map(x => `<div class="actcol ${ROLES[x].side}"><h3>${esc(C.chars[x])} (${ROLES[x].t})</h3>${s.acts[x].map(a => `<div class="act">${esc(a)}</div>`).join('')}</div>`).join('')}</div></div>`;
+  return `<div class="courtroom">${partiesHTML(s)}${benchHTML(s)}<div class="main"><div class="col">${left.join('')}</div><div class="col">${myRoleHTML(s, v, r)}</div><div class="col">${actsOpen}${recapHTML(s)}</div></div></div>`;
+}
+
+function recapHTML(s){
+  const C = CASES[s.caseId];
+  return `<div class="panel"><h2 class="ch">คำฟ้อง</h2><p style="margin:0 0 8px">${esc(C.brief)}</p>
+    <details><summary class="muted" style="cursor:pointer">เรื่องย่อที่ใช้อ้างได้</summary><ul style="margin:6px 0 0;padding-left:20px;font-size:14px">${C.recap.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></div>`;
+}
+
+function myRoleHTML(s, v, r){
+  if (!r) return '';
+  const C = CASES[s.caseId], R = ROLES[r];
+  const side = R.side ? `<span class="sidepill ${R.side}">${C.sides[R.side]}</span>` : '<span class="sidepill n">เป็นกลาง</span>';
+  let sec = '';
+  if (r === 'judge') sec = `<div class="secret"><div class="lbl">วาจาต้องห้าม · ล่อให้คนหลุดพูด แล้วแอบจด (คนอื่นไม่เห็น)</div><b class="ch" style="font-size:22px">${s.words.map(esc).join(' · ')}</b>
+    <div class="lbl" style="margin-top:6px">ได้คนละ 1 เบี้ยต่อครั้ง (สูงสุด 7) · หลุดครบทุกคำ +3 · คำตัดสินไม่มีผลกับเบี้ยของคุณ ตัดสินตามเหตุผลได้เต็มที่</div></div>`;
+  if (LAWYER[r]){
+    sec = `<div class="secret"><div class="lbl">กลอุบาย (ลับ) · ทำได้ใบไหนได้เบี้ยใบนั้น ตระลาการยืนยันตอนจบ</div>
+      ${s.tricks[r].map(t => `<div class="trick"><span class="tier">+${t.tier}</span><span>${esc(t.txt)}</span></div>`).join('')}</div>`;
+    if (s.worm === v) sec += `<div class="worm${s.wormCaught ? ' dead' : ''}"><b class="ch">หนอนบ่อนไส้</b><br>${s.wormCaught ? 'ถูกจับได้แล้ว · ต้องช่วยฝั่งตัวเองจริงจัง ถ้าชนะความได้ +3 ตามปกติ' : 'ถ้าฝั่งตัวเองแพ้ความ ได้ +4 (แทน +3 ตอนชนะ) · ว่าความให้ดูตั้งใจ แต่แอบพลาดแบบเนียนๆ'}</div>`;
+  }
+  if (PARTY[r]) sec = `<div class="secret"><div class="lbl">ท่วงทีของคุณ (การ์ดเปิด) · ใบที่ทั้งห้องโหวตว่าอินจริง ได้ใบละ +2</div>
+    ${s.acts[r].map(a => `<div class="trick"><span class="tier">+2</span><span>${esc(a)}</span></div>`).join('')}
+    <div class="lbl" style="margin-top:6px">ระวังทนายของคุณ อาจเป็นหนอนบ่อนไส้ · กล่าวหาได้ครั้งเดียวตั้งแต่อภิปรายครั้งที่ 2 (ถูก +2 · ผิด −2)</div></div>`;
+  if (r === 'wit') sec = `<div class="secret"><div class="lbl">ใจฝักใฝ่ (ลับ)</div><b class="ch" style="font-size:22px">${C.sides[s.wit.side]}</b>
+    <div class="lbl">ถ้าฝั่งนี้ชนะความ +3 · แอบช่วยตอนให้การ แต่อย่าให้ใครจับได้ (ไม่มีใครทายถูก +1)</div>
+    <div class="lbl" style="margin-top:8px">ยั่วโทสะ (ใบปัจจุบัน) · ทำสำเร็จแล้วกด "ยั่วสำเร็จ!" ได้ +2 (สูงสุด 3 ครั้ง)</div><b>${s.wit.used.length >= 3 ? 'ครบ 3 ครั้งแล้ว' : esc(s.wit.card)}</b></div>`;
+  return `<div class="role"><div class="rt">บทของคุณ · ${esc(pname(s, v))}</div><div class="rn">${esc(C.chars[r])}</div>
+    <div class="row" style="margin-top:4px"><b>${R.t}</b>${side}</div>${sec}</div>`;
+}
+
+function viewRoles(s){
+  const v = VIEW(), r = roleOf(s, v), judge = r === 'judge';
+  const ready = Object.keys(s.ready).length, all = s.players.length;
+  return `<div class="panel"><h2 class="ch">อ่านบทของตัวเอง</h2>
+    <p>บทของคุณอยู่ทางขวา · คนอื่นเห็นแค่ว่าคุณเป็นตัวละครไหน ส่วนของลับไม่มีใครเห็น</p>
+    <p class="muted">ตัวละครในศาลพูดแบบในเรื่องได้เลย เช่น ข้า / เจ้า · ทุกคำพูดระวังวาจาต้องห้ามของตระลาการ ซึ่งไม่มีใครรู้ว่าคือคำไหน</p>
+    <div class="spread"><span class="tag">พร้อมแล้ว ${ready}/${all}</span>${s.ready[v] ? '<span class="tag">คุณพร้อมแล้ว</span>' : '<button data-act="ready">พร้อม</button>'}</div>
+    ${judge ? '<p class="muted" style="margin-top:10px">คุณเป็นตระลาการ: เมื่อทุกคนพร้อม กด "ออกศาล · จุดธูป" ด้านบน</p>' : ''}</div>`;
+}
+
+function actionsHTML(s){
+  const v = VIEW(), r = roleOf(s, v), C = CASES[s.caseId];
+  const out = [];
+  const talk = TALK[s.phase];
+  const pendObj = s.objs.find(o => o.st === 'pend');
+  // ประเด็นของศาล
+  if (s.issue) out.push(`<div class="alertbox"><b class="ch">ประเด็นของศาล</b><div style="font-size:18px">${esc(s.issue)}</div></div>`);
+  // ทัดทาน
+  if (pendObj){
+    out.push(`<div class="alertbox"><b class="ch">ขอทัดทาน!</b> โดย ${esc(pname(s, pendObj.by))} ${r === 'judge'
+      ? `<div class="row" style="margin-top:8px"><button data-act="rule" data-v="up">ฟังขึ้น</button><button class="ghost" data-act="rule" data-v="down">ฟังไม่ขึ้น</button></div><div class="muted">ฟังขึ้น = ผู้ทัดทาน +1</div>`
+      : '<div class="muted">รอตระลาการวินิจฉัย…</div>'}</div>`);
+  }
+  // ยั่วโทสะที่โดนแย้ง → โหวต
+  s.taunts.filter(t => t.st === 'disp').forEach((t, i) => {
+    const idx = s.taunts.indexOf(t), can = v !== t.target && v !== pidOf(s, 'wit'), my = t.votes[v];
+    const y = Object.values(t.votes).filter(Boolean).length, n = Object.values(t.votes).length - y;
+    out.push(`<div class="alertbox"><b>${esc(pname(s, t.target))} ไม่ยอมรับ</b> ว่าโดนยั่ว "${esc(t.card)}"<br>${can
+      ? `<div class="votebtns" style="margin-top:6px"><button class="ghost ${my === true ? 'on-yes' : ''}" data-act="tvote" data-i="${idx}" data-v="1">โดนจริง</button><button class="ghost ${my === false ? 'on-no' : ''}" data-act="tvote" data-i="${idx}" data-v="0">ไม่จริง</button></div>`
+      : '<span class="muted">รอคนอื่นโหวต</span>'} <span class="muted">· โหวตแล้ว ${y + n} (จริง ${y} · ไม่จริง ${n})</span></div>`);
+  });
+  // ยั่วที่ประกาศใส่ฉัน (ยังแย้งได้)
+  s.taunts.forEach((t, idx) => { if (t.st === 'ok' && t.target === v && !t.final) out.push(`<div class="alertbox">พยานกลางบอกว่าคุณโดน "${esc(t.card)}" <button class="ghost" data-act="dispute" data-i="${idx}">ไม่ยอมรับ</button> <button class="ghost" data-act="accept" data-i="${idx}">ยอมรับ</button></div>`); });
+
+  const box = [];
+  if (r === 'judge'){
+    const others = s.players.filter(p => p.pid !== v);
+    const dr = JOTDRAFT;
+    box.push(`<h2 class="ch" style="margin-bottom:2px">ตระลาการ</h2><div class="muted">มีคนหลุดวาจาต้องห้าม → กดชื่อใต้คำนั้น แล้วจดประโยคที่เขาพูดไว้เป็นหลักฐาน (ไม่มีใครเห็น)</div>
+      <div class="jot">${s.words.map(w => `<div class="w"><b>${esc(w)}</b>${others.map(p => { const c = s.jots.filter(j => j.word === w && j.pid === p.pid).length; const on = dr && dr.word === w && dr.pid === p.pid; return `<button data-act="jot" data-w="${esc(w)}" data-p="${p.pid}" ${on ? 'style="outline:3px solid var(--gold)"' : ''}>${esc(p.name)}${c ? `<span class="n">${c}</span>` : ''}</button>`; }).join('')}</div>`).join('')}</div>
+      ${dr ? `<div class="quotebox"><label for="inQuote"><b>${esc(pname(s, dr.pid))}</b> พูดคำว่า <b>"${esc(dr.word)}"</b> ในประโยคว่า…</label>
+        <div class="row"><input id="inQuote" maxlength="140" placeholder="ข้าไปทัพรับใช้แผ่นดิน" style="flex:1"><button data-act="jotsave">จด</button><button class="ghost" data-act="jotcancel">ยกเลิก</button></div></div>` : ''}
+      ${s.jots.length ? `<div class="jotlist">${s.jots.map((j, i) => `<div><span><b>${esc(j.word)}</b> · ${esc(pname(s, j.pid))}${j.q ? ` <span class="muted">"${esc(j.q)}"</span>` : ''}</span><button class="ghost" data-act="deljot" data-i="${i}" aria-label="ลบ">ลบ</button></div>`).join('')}</div>` : ''}
+      <div class="muted" style="margin-top:4px">จดแล้ว ${s.jots.length} ครั้ง · ครบ ${s.words.filter(w => s.jots.some(j => j.word === w)).length}/${s.words.length} คำ</div>`);
+    if (s.phase === 'recess') box.push(`<label for="inIssue">ประเด็นของศาล (รอบ 2 ต้องตอบ) · ตั้งให้ล่อวาจาต้องห้ามได้</label>
+      <div class="row"><input id="inIssue" maxlength="120" placeholder="ถ้านางวันทองเลือกเองได้ นางจะเลือกใคร เพราะอะไร" style="flex:1"><button data-act="issue">ประกาศ</button></div>`);
+    if (s.phase === 'verdict') box.push(`<p>ฟังความทั้งสองฝ่ายแล้ว ฝ่ายใดให้เหตุผลน่าฟังกว่า</p>
+      <div class="row"><button class="big-btn" style="background:var(--pla)" data-act="verdict" data-v="p">${esc(C.chars.pla)} ชนะความ</button><button class="big-btn" style="background:var(--def)" data-act="verdict" data-v="d">${esc(C.chars.def)} ชนะความ</button></div>`);
+  } else {
+    if (talk) box.push(`<div class="row"><button class="big-btn objbtn" data-act="object" ${pendObj ? 'disabled' : ''}>ขอทัดทาน!</button><span class="muted">ใช้เมื่อฝั่งตรงข้ามใช้เหตุผลผิด เหมารวม อ้างผิดเรื่อง หรือนอกประเด็น · ฟังขึ้น +1</span></div>`);
+    if (PARTY[r] && talk){
+      const ac = s.accuse[r], lawyer = pidOf(s, r + 'L');
+      const open = ['debate2','closing'].includes(s.phase);
+      box.push(`<div class="row" style="margin-top:12px">${ac ? `<span class="tag">กล่าวหาแล้ว · ${ac.ok ? 'จับถูก' : 'จับผิด'}</span>` : `<button class="big-btn wormbtn" data-act="accuse" ${open ? '' : 'disabled'}>ทนายเป็นหนอนบ่อนไส้!</button>`}<span class="muted">${open ? `กล่าวหา ${esc(pname(s, lawyer))} ได้ครั้งเดียว` : 'เปิดให้กดตั้งแต่อภิปรายครั้งที่ 2'}</span></div>`);
+    }
+    if (r === 'wit' && talk && s.wit.used.length < 3){
+      box.push(`<div style="margin-top:12px"><b>ยั่วสำเร็จ!</b> <span class="muted">ใครโดน "${esc(s.wit.card)}"</span>
+        <div class="row" style="margin-top:6px">${s.players.filter(p => p.pid !== v).map(p => `<button class="tauntbtn" data-act="taunt" data-p="${p.pid}">${esc(p.name)}</button>`).join('')}</div></div>`);
+    }
+    // แชทลับรายฝั่ง (พักศาล)
+    const sd = sideOf(s, v);
+    if (sd && s.phase === 'recess') box.push(`<h3 style="margin:14px 0 0">กระซิบ${esc(C.sides[sd])}</h3><div class="chat">${s.chat[sd].map(m => `<div><b>${esc(pname(s, m.by))}:</b> ${esc(m.txt)}</div>`).join('') || '<div class="muted">วางแผนรอบ 2 กัน · ฝั่งตรงข้ามไม่เห็น</div>'}</div>
+      <div class="row"><input id="inChat" maxlength="140" style="flex:1" placeholder="พิมพ์ถึงฝั่งตัวเอง"><button class="ghost" data-act="chat">ส่ง</button></div>`);
+    if (s.phase === 'verdict') box.push('<p class="muted">รอตระลาการพิพากษา…</p>');
+  }
+  out.push(`<div class="panel">${box.join('')}</div>`);
+  return out.join('');
+}
+
+function viewReveal(s){
+  const C = CASES[s.caseId], v = VIEW(), r = roleOf(s, v), judge = r === 'judge';
+  const steps = rsteps(s), step = steps[s.rstep];
+  const W = s.verdict;
+  const head = `<div class="alertbox" style="text-align:center"><div class="ch" style="font-size:28px">${esc(C.chars[W === 'p' ? 'pla' : 'def'])} ชนะความ</div><div class="muted">${esc(C.sides[W])} ได้คนละ +3 · แต่ผู้ชนะเกมคือคนที่เบี้ยมากที่สุด</div></div>`;
+  const nextBtn = (label, dis = false) => judge ? `<div style="margin-top:12px;text-align:right"><button data-act="rnext" ${dis ? 'disabled' : ''}>${label}</button></div>` : '<p class="muted" style="text-align:right">ตระลาการเป็นคนเปิดขั้นต่อไป</p>';
+  let body = '';
+  if (step === 'guess'){
+    const wit = pidOf(s, 'wit'), voters = s.players.filter(p => p.pid !== wit);
+    const mine = s.guesses[v];
+    body = `<h2 class="ch">ทายใจพยานกลาง</h2><p>${esc(C.chars.wit)} (${esc(pname(s, wit))}) แอบฝักใฝ่ฝั่งไหน · ทายถูก +1</p>
+      ${v === wit ? '<p class="muted">รอคนอื่นทาย…</p>' : `<div class="row"><button class="${mine === 'p' ? '' : 'ghost'}" data-act="guess" data-v="p">${esc(C.sides.p)}</button><button class="${mine === 'd' ? '' : 'ghost'}" data-act="guess" data-v="d">${esc(C.sides.d)}</button></div>`}
+      <p class="muted">ทายแล้ว ${Object.keys(s.guesses).length}/${voters.length}</p>${nextBtn('เปิดใจฝักใฝ่')}`;
+  }
+  if (step === 'words') body = `${s.wit ? `<p>ใจฝักใฝ่ของ${esc(C.chars.wit)}: <b>${esc(C.sides[s.wit.side])}</b></p>` : ''}
+    <h2 class="ch">วาจาต้องห้ามของตระลาการ</h2><div class="ch" style="font-size:26px">${s.words.map(esc).join(' · ')}</div>
+    <div class="jotlist big">${s.jots.map((j, i) => {
+      const vs = j.disp ? Object.values(j.disp) : [], y = vs.filter(Boolean).length;
+      const canVote = j.disp && !j.done && v !== j.pid && r !== 'judge';
+      let tail = '';
+      if (j.done) tail = j.rej ? '<span class="tag minus">โหวตว่าไม่จริง · ไม่นับ</span>' : '<span class="tag">โหวตว่าพูดจริง</span>';
+      else if (j.disp) tail = canVote ? `<span class="votebtns"><button class="ghost ${j.disp[v] === true ? 'on-yes' : ''}" data-act="jvote" data-i="${i}" data-v="1">พูดจริง</button><button class="ghost ${j.disp[v] === false ? 'on-no' : ''}" data-act="jvote" data-i="${i}" data-v="0">ไม่จริง</button></span>` : `<span class="muted">กำลังโหวต ${vs.length} เสียง</span>`;
+      else if (v === j.pid) tail = `<button class="ghost" data-act="jdisp" data-i="${i}">ไม่ยอมรับ</button>`;
+      return `<div><span><b>${esc(j.word)}</b> · ${esc(pname(s, j.pid))}${j.q ? `<br><span class="muted">"${esc(j.q)}"</span>` : ''}</span>${tail}</div>`;
+    }).join('') || '<div>ไม่มีใครหลุดเลย</div>'}</div>
+    <p class="muted">หลุดพูดครั้งละ เสียพินัย 1 เบี้ย · ใครไม่ยอมรับ กด "ไม่ยอมรับ" ให้คนอื่นโหวต ถ้าโหวตว่าไม่จริง ไม่นับ และตระลาการ −1</p>${nextBtn(s.set.worm === 'on' ? 'เปิดหนอนบ่อนไส้' : 'ยืนยันกลอุบาย')}`;
+  if (step === 'worm') body = `<h2 class="ch">หนอนบ่อนไส้</h2>${s.worm
+    ? `<p class="ch" style="font-size:24px">${esc(CASES[s.caseId].chars[roleOf(s, s.worm)])} (${esc(pname(s, s.worm))})</p><p>${s.wormCaught ? 'ถูกจับได้กลางศาล · หมดสิทธิ์ +4' : sideOf(s, s.worm) !== W ? 'ไม่มีใครจับได้ และฝั่งตัวเองแพ้ความ · ได้ +4' : 'ไม่มีใครจับได้ แต่ฝั่งตัวเองชนะความ · ไม่ได้เบี้ยก้อนนี้'}</p>`
+    : '<p class="ch" style="font-size:24px">ความนี้ไม่มีหนอนบ่อนไส้</p><p class="muted">ระแวงกันไปเปล่าๆ ทั้งความ</p>'}${nextBtn('ยืนยันกลอุบาย')}`;
+  if (step === 'confirm') body = `<h2 class="ch">กลอุบายของทนาย</h2><p class="muted">ตระลาการติ๊กใบที่ทนายทำได้จริง · ถ้าโต๊ะไม่เห็นด้วย คุยกันในห้องเสียงได้</p>
+    ${['plaL','defL'].map(x => `<div class="actcol ${ROLES[x].side}" style="margin-top:10px"><h3>${esc(C.chars[x])} · ${esc(pname(s, pidOf(s, x)))}</h3>${s.tricks[x].map((t, i) => `<div class="act spread"><span><span class="tier">+${t.tier}</span> ${esc(t.txt)}</span>${judge ? `<button class="ghost ${s.confirm[x][i] ? 'on-yes' : ''}" style="padding:5px 12px" data-act="confirm" data-r="${x}" data-i="${i}">${s.confirm[x][i] ? 'ทำได้' : 'ยังไม่ได้'}</button>` : `<span class="tag">${s.confirm[x][i] ? 'ทำได้' : '—'}</span>`}</div>`).join('')}</div>`).join('')}
+    ${nextBtn('ไปโหวตท่วงที')}`;
+  if (step === 'vote'){
+    const total = s.players.length - 1;
+    body = `<h2 class="ch">โหวตท่วงทีตัวละคร</h2><p class="muted">อินจริงไหม · ผ่านเกินครึ่งได้ใบละ +2 · เจ้าของการ์ดไม่โหวตของตัวเอง</p>
+      ${['pla','def'].map(x => { const own = pidOf(s, x) === v; return `<div class="actcol ${ROLES[x].side}" style="margin-top:10px"><h3>${esc(C.chars[x])} · ${esc(pname(s, pidOf(s, x)))}</h3>${s.acts[x].map((a, i) => {
+        const key = x + i, my = (s.votes[v] || {})[key];
+        const cnt = Object.entries(s.votes).filter(([p, o]) => key in o && p !== pidOf(s, x)).length;
+        return `<div class="act spread"><span>${esc(a)} <span class="muted">(${cnt}/${total})</span></span>${own ? '<span class="tag">การ์ดของคุณ</span>' : `<span class="votebtns"><button class="ghost ${my === 1 ? 'on-yes' : ''}" data-act="avote" data-k="${key}" data-v="1">อินจริง</button><button class="ghost ${my === 0 ? 'on-no' : ''}" data-act="avote" data-k="${key}" data-v="0">ไม่ผ่าน</button></span>`}</div>`;
+      }).join('')}</div>`; }).join('')}
+      ${nextBtn('นับเบี้ย')}`;
+  }
+  if (step === 'score'){
+    const T = tally(s), rows = s.players.map(p => ({p, ...T[p.pid]})).sort((a, b) => b.tot - a.tot);
+    const top = rows[0].tot;
+    body = `<h2 class="ch">ทำเนียบเบี้ย</h2><div class="tablewrap"><table class="scoretable"><tr><th>ผู้เล่น</th><th>บท</th><th>ได้จาก</th><th>เบี้ย</th></tr>
+      ${rows.map(x => `<tr><td><b>${esc(x.p.name)}</b>${x.tot === top ? ' <span class="tag">ชนะ</span>' : ''}</td><td>${esc(C.chars[roleOf(s, x.p.pid)])}<div class="why">${ROLES[roleOf(s, x.p.pid)].t}</div></td><td class="why">${x.why.map(w => `<div class="${/ -\d/.test(w) ? 'minus' : 'plus'}">${esc(w)}</div>`).join('') || '—'}</td><td class="tot">${x.tot}</td></tr>`).join('')}</table></div>
+      <div class="row" style="margin-top:14px"><button data-act="again">เล่นความใหม่ (ห้องเดิม)</button><a class="btn ghost" href="../subject.html?s=lang">เลือกเกมอื่น</a></div>`;
+    if (!s.saved || !s.saved[v]){ setTimeout(() => saveOnce(s, v, T[v] ? T[v].tot : 0), 0); }
+  }
+  return head + `<div class="panel">${body}</div>`;
+}
+function saveOnce(s, v, score){
+  const key = 'court_saved_' + s.code + '_' + s.v0;
+  if (v !== ME.pid || sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, 1);
+  saveResult({gameId:'lit-court', score, correct:0, total:s.players.length, wrong:[]});
+}
+
+// ============================================================
+// โหมดสาธิต: เพิ่มผู้เล่นสมมติ · สลับดูจากมุมของแต่ละคน
+// ============================================================
+const FAKE = ['มิว','พีท','บุ๊ค','ต้น','เฟิร์น','ไอค์'];
+function renderDemo(s){
+  if (ME.room === 'TOUR') return renderTourBar();
+  $('demobar').style.cssText = '';
+  if (!s){ $('demobar').innerHTML = '<b>โหมดสาธิต</b> · ตั้งศาลก่อน แล้วเพิ่มผู้เล่นสมมติให้ครบ 5–6 คนเพื่อลองเล่นคนเดียวได้'; return; }
+  const add = s.phase === 'lobby' && s.players.length < 6 && s.host === ME.pid ? '<button class="ghost" style="padding:5px 10px;font-size:13px" data-act="fake">+ ผู้เล่นสมมติ</button>' : '';
+  $('demobar').innerHTML = `<div class="row"><b>โหมดสาธิต</b><span>ดูจากมุมของ</span><select id="viewSel" aria-label="ดูจากมุมของผู้เล่น">${s.players.map(p => `<option value="${p.pid}" ${p.pid === VIEW() ? 'selected' : ''}>${esc(p.name)}${roleOf(s, p.pid) ? ' · ' + CASES[s.caseId].chars[roleOf(s, p.pid)] : ''}${p.pid === ME.pid ? ' (แท็บนี้)' : ''}</option>`).join('')}</select>${add}
+    <button class="ghost" style="padding:5px 10px;font-size:13px" data-act="leave">ออกจากห้อง</button></div>
+    <div class="muted">ของจริงแต่ละคนใช้เครื่องตัวเอง · ตัวเลือกนี้มีไว้โชว์ว่าแต่ละบทเห็นอะไร</div>`;
+}
+document.addEventListener('change', e => {
+  if (e.target.id === 'viewSel'){ ME.view = e.target.value === ME.pid ? null : e.target.value; saveMe(); seenLog = -1; render(); }
+});
+
+// ============================================================
+// ป้ายประกาศเต็มจอ เมื่อมีเหตุการณ์ใหม่ (ทัดทาน · ยั่ว · จับหนอน)
+// ============================================================
+function flashNew(s){
+  if (seenLog < 0){ seenLog = s.log.length; return; }
+  const fresh = s.log.slice(seenLog); seenLog = s.log.length;
+  const f = fresh.filter(l => l.big).pop(); if (!f) return;
+  const d = document.createElement('div'); d.className = 'flash'; d.innerHTML = `<span>${esc(f.big)}<small>${esc(f.small || '')}</small></span>`;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1700);
+}
+
+// ============================================================
+// ธูป
+// ============================================================
+function tick(){
+  const s = ME.room ? Net.get(ME.room) : null;
+  const st = $('stick'), ck = $('clock');
+  if (!s || !s.ends || !st) return;
+  const left = Math.max(0, s.ends - now()), frac = s.dur ? left / (s.dur * 1000) : 0;
+  st.firstElementChild.style.width = (frac * 100) + '%';
+  st.classList.toggle('out', left <= 0);
+  const sec = Math.ceil(left / 1000);
+  ck.textContent = left > 0 ? `ธูป ${(sec / 120).toFixed(1).replace(/\.0$/, '')} ดอก · ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : 'ธูปมอดแล้ว';
+}
+setInterval(tick, 250);
+
+// ============================================================
+// คำสั่ง
+// ============================================================
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const act = b.dataset.act, v = VIEW(), R = ME.room, d = b.dataset;
+  const name = () => ($('inName') && $('inName').value.trim()) || me.name || 'ผู้เล่น';
+  if (act === 'tour') return startTour();
+  if (act === 'tprev') return gotoTour(TOUR.i - 1);
+  if (act === 'tnext') return gotoTour(TOUR.i + 1);
+  if (act === 'tquit'){ JOTDRAFT = null; Object.assign(ME, {room:null, pid:null, view:null}); seenLog = -1; return render(); }
+  if (R === 'TOUR'){ const bar = $('tourCap'); if (bar){ bar.closest('.tourbar').animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}], 300); } return; }
+  if (act === 'create') return newRoom(name());
+  if (act === 'join'){ const err = joinRoom(($('inCode').value || '').trim(), name()); if (err) $('joinErr').textContent = err; return; }
+  if (act === 'leave'){ Net.update(R, s => { if (s.phase === 'lobby') s.players = s.players.filter(p => p.pid !== ME.pid); }); Object.assign(ME, {room:null, pid:null, view:null}); saveMe(); return render(); }
+  if (act === 'fake') return Net.update(R, s => { const used = s.players.map(p => p.name); const n = FAKE.find(x => !used.includes(x)) || 'ผู้เล่น' + (s.players.length + 1); s.players.push({pid:uid(), name:n}); });
+  if (act === 'kick') return Net.update(R, s => s.players = s.players.filter(p => p.pid !== d.p));
+  if (act === 'set') return Net.update(R, s => s.set[d.k] = d.v);
+  if (act === 'start') return Net.update(R, s => { deal(s); s.v0 = now(); goPhase(s, 'roles'); });
+  if (act === 'ready') return Net.update(R, s => s.ready[v] = 1);
+  if (act === 'next') return Net.update(R, s => goPhase(s, FLOW[FLOW.indexOf(s.phase) + 1]));
+  if (act === 'more') return Net.update(R, s => { s.ends = Math.max(s.ends, now()) + 30000; s.dur += 30; });
+  if (act === 'jot'){ JOTDRAFT = {word:d.w, pid:d.p}; render(); const q = $('inQuote'); if (q){ q.value = ''; q.focus(); } return; }
+  if (act === 'jotcancel'){ JOTDRAFT = null; return render(); }
+  if (act === 'jotsave'){ const dr = JOTDRAFT; if (!dr) return; const q = ($('inQuote').value || '').trim(); JOTDRAFT = null; return Net.update(R, s => s.jots.push({word:dr.word, pid:dr.pid, q, t:now()})); }
+  if (act === 'deljot') return Net.update(R, s => s.jots.splice(+d.i, 1));
+  if (act === 'jdisp') return Net.update(R, s => { s.jots[+d.i].disp = {}; });
+  if (act === 'jvote') return Net.update(R, s => {
+    const j = s.jots[+d.i]; if (!j.disp || j.done) return; j.disp[v] = d.v === '1';
+    const voters = s.players.filter(p => p.pid !== j.pid && p.pid !== pidOf(s, 'judge')).length;
+    if (Object.keys(j.disp).length >= voters){ const y = Object.values(j.disp).filter(Boolean).length; j.rej = !(y > voters / 2); j.done = 1; }
+  });
+  if (act === 'object') return Net.update(R, s => { if (s.objs.some(o => o.st === 'pend')) return; s.objs.push({by:v, st:'pend', t:now()}); log(s, `${pname(s, v)} ขอทัดทาน!`, 'obj', {big:'ขอทัดทาน!', small:pname(s, v)}); });
+  if (act === 'rule') return Net.update(R, s => { const o = s.objs.find(x => x.st === 'pend'); if (!o) return; o.st = d.v; log(s, `ทัดทานของ ${pname(s, o.by)} — ${d.v === 'up' ? 'ฟังขึ้น (+1)' : 'ฟังไม่ขึ้น'}`, 'obj', {big:d.v === 'up' ? 'ฟังขึ้น' : 'ฟังไม่ขึ้น'}); });
+  if (act === 'issue'){ const t = ($('inIssue').value || '').trim(); if (!t) return; return Net.update(R, s => { s.issue = t; log(s, `ประเด็นของศาล: ${t}`, 'issue'); }); }
+  if (act === 'chat'){ const t = ($('inChat').value || '').trim(); if (!t) return; $('inChat').value = ''; return Net.update(R, s => s.chat[sideOf(s, v)].push({by:v, txt:t})); }
+  if (act === 'accuse') return Net.update(R, s => {
+    const r = roleOf(s, v); if (s.accuse[r]) return;
+    const lawyer = pidOf(s, r + 'L'), ok = s.worm === lawyer;
+    s.accuse[r] = {ok}; if (ok) s.wormCaught = true;
+    log(s, `${pname(s, v)} กล่าวหาว่า ${pname(s, lawyer)} เป็นหนอนบ่อนไส้ — ${ok ? 'จับถูก! (+2)' : 'ผิดตัว (−2)'}`, 'worm', {big:ok ? 'จับหนอนบ่อนไส้ได้!' : 'กล่าวหาผิดตัว!', small:`${pname(s, lawyer)} ${ok ? 'คือหนอนบ่อนไส้' : 'ไม่ใช่หนอน'}`});
+  });
+  if (act === 'taunt') return Net.update(R, s => {
+    if (s.wit.used.length >= 3) return;
+    s.taunts.push({target:d.p, card:s.wit.card, st:'ok', votes:{}});
+    s.wit.used.push(s.wit.card);
+    log(s, `พยานกลางยั่วสำเร็จ: ${pname(s, d.p)} — "${s.wit.card}" (+2)`, 'taunt', {big:'ยั่วสำเร็จ!', small:`${pname(s, d.p)} · ${s.wit.card}`});
+    const rest = TAUNTS.filter(t => !s.wit.used.includes(t)); s.wit.card = pick(rest, 1)[0];
+  });
+  if (act === 'accept') return Net.update(R, s => s.taunts[+d.i].final = 1);
+  if (act === 'dispute') return Net.update(R, s => { const t = s.taunts[+d.i]; t.st = 'disp'; log(s, `${pname(s, t.target)} ไม่ยอมรับ "${t.card}" · ทั้งห้องโหวต`, 'taunt', {big:'ไม่ยอมรับ!', small:'ทั้งห้องโหวต'}); });
+  if (act === 'tvote') return Net.update(R, s => {
+    const t = s.taunts[+d.i]; if (t.st !== 'disp') return; t.votes[v] = d.v === '1';
+    const voters = s.players.filter(p => p.pid !== t.target && p.pid !== pidOf(s, 'wit')).length;
+    if (Object.keys(t.votes).length >= voters){
+      const y = Object.values(t.votes).filter(Boolean).length;
+      t.st = y > voters / 2 ? 'ok' : 'rej'; t.final = 1;
+      log(s, `ผลโหวต: ${t.st === 'ok' ? `${pname(s, t.target)} โดนจริง (พยานกลาง +2)` : 'ยั่วมั่ว (พยานกลาง −1)'}`, 'taunt');
+    }
+  });
+  if (act === 'verdict') return Net.update(R, s => { s.verdict = d.v; log(s, `พิพากษา: ${CASES[s.caseId].chars[d.v === 'p' ? 'pla' : 'def']} ชนะความ`, 'verdict', {big:`${CASES[s.caseId].chars[d.v === 'p' ? 'pla' : 'def']} ชนะความ`}); goPhase(s, 'reveal'); });
+  if (act === 'guess') return Net.update(R, s => s.guesses[v] = d.v);
+  if (act === 'rnext') return Net.update(R, s => { s.rstep = Math.min(s.rstep + 1, rsteps(s).length - 1); });
+  if (act === 'confirm') return Net.update(R, s => s.confirm[d.r][+d.i] = s.confirm[d.r][+d.i] ? 0 : 1);
+  if (act === 'avote') return Net.update(R, s => { (s.votes[v] = s.votes[v] || {})[d.k] = +d.v; });
+  if (act === 'again') return Net.update(R, s => { s.phase = 'lobby'; s.roles = null; s.log = []; s.ends = null; });
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'inQuote') document.querySelector('[data-act="jotsave"]').click();
+  if (e.target.id === 'inChat') document.querySelector('[data-act="chat"]').click();
+  if (e.target.id === 'inIssue') document.querySelector('[data-act="issue"]').click();
+  if (e.target.id === 'inCode') document.querySelector('[data-act="join"]').click();
+});
+
+// ============================================================
+// ทัวร์อธิบายวิธีเล่น (จอเดียว) — เล่นตามสคริปต์บนหน้าเกมจริง
+// แต่ละขั้น: ดูจากมุมของใคร · คำอธิบาย · ไฮไลต์ส่วนไหน · เปลี่ยนสถานะเกมยังไง
+// ============================================================
+const TOUR = {i:0, state:null};
+function tourBase(){
+  const s = {code:'TOUR', v:1, v0:1, host:'j', caseId:'kc1', phase:'lobby', set:{words:3, worm:'on', time:'normal'},
+    players:[{pid:'j', name:'มิว'}, {pid:'pl', name:'ไอค์'}, {pid:'pll', name:'บุ๊ค'}, {pid:'d', name:'พีท'}, {pid:'dl', name:'ต้น'}, {pid:'w', name:'เฟิร์น'}], log:[]};
+  deal(s);
+  s.roles = {j:'judge', pl:'pla', pll:'plaL', d:'def', dl:'defL', w:'wit'};
+  s.words = ['หัวล้าน','รวย','ทัพ'];
+  const A = CASES.kc1.acts; s.acts = {pla:[A.pla[0], A.pla[1], A.pla[2]], def:[A.def[0], A.def[1], A.def[4]]};
+  s.tricks = {plaL:[{tier:1, txt:TRICKS[1][0]}, {tier:2, txt:TRICKS[2][1]}, {tier:3, txt:TRICKS[3][0]}], defL:[{tier:1, txt:TRICKS[1][3]}, {tier:2, txt:TRICKS[2][2]}, {tier:3, txt:TRICKS[3][2]}]};
+  s.worm = 'dl'; s.wit = {side:'p', card:'ทำให้ใครก็ได้หัวเราะ', used:[]};
+  goPhase(s, 'roles');
+  return s;
+}
+const pn = (s, pid) => pname(s, pid);
+const TSTEPS = [
+  {v:'pl', hl:'.parties', cap:'<b>สุ่มบท</b> · 6 คน ทุกคนเป็นตัวละครในเรื่อง ทุกคนเห็นว่าใครเป็นตัวไหน แต่<b>ของลับเห็นแค่ตัวเอง</b> · ตอนนี้เรากำลังดูจอของ <b>ไอค์ (ขุนช้าง)</b>'},
+  {v:'j', hl:'.role', cap:'<b>ตระลาการ (มิว)</b> ได้<b>วาจาต้องห้าม 3 คำ</b> ต้องตั้งคำถามล่อให้คนหลุดพูด แล้วแอบกดจด · คำตัดสินไม่มีผลกับเบี้ยของตระลาการ เลยตัดสินได้เป็นกลาง'},
+  {v:'pll', hl:'.role', cap:'<b>ทนาย (บุ๊ค)</b> ได้<b>กลอุบาย 3 ใบ</b> ง่าย กลาง ยาก (+1 +2 +3) ทำได้ใบไหนได้ใบนั้น ไม่ต้องครบ'},
+  {v:'dl', hl:'.worm', cap:'บางเกมทนายคนหนึ่งเป็น<b>หนอนบ่อนไส้</b> (เกมนี้คือ ต้น) ได้ +4 ถ้าฝั่งตัวเองแพ้ · ต้องว่าความให้ดูตั้งใจ แต่แอบพลาดเนียนๆ · บางเกมก็ไม่มีหนอนเลย'},
+  {v:'w', hl:'.role', cap:'<b>พยานกลาง (เฟิร์น)</b> มี<b>ใจฝักใฝ่</b>ลับว่าอยู่ฝั่งไหน และการ์ด<b>ยั่วโทสะ</b> ทำให้ใครหัวเราะได้ กดทักเอาเบี้ยทันที'},
+  {v:'pl', hl:'.acts', cap:'<b>โจทก์และจำเลย</b> มี<b>ท่วงทีตัวละคร</b>แบบเปิด ทุกคนเห็น ต้องเล่นให้อินตลอดความ ตอนจบทั้งห้องโหวต ใบละ +2',
+    do:s => Object.keys(s.roles).forEach(p => s.ready[p] = 1)},
+  {v:'pl', hl:'.bench', cap:'ตระลาการกด<b>ออกศาล</b> · <b>ยื่นฟ้อง</b>: ขุนช้างพูดคนเดียว 45 วินาที ทุกช่วงมี<b>ธูป</b>จับเวลา (ธูป 1 ดอก = 2 นาที) · ทั้งเกมราว 8 นาที',
+    do:s => goPhase(s, 'sue')},
+  {v:'d', hl:'.bench', cap:'<b>แก้ฟ้อง</b>: ขุนแผนตอบ "วันทองเป็นเมียข้าก่อน ข้าไป<b>ทัพ</b>…" ← หลุดวาจาต้องห้ามไปแล้วโดยไม่รู้ตัว',
+    do:s => goPhase(s, 'answer')},
+  {v:'j', hl:'.jot', cap:'จอตระลาการ: มิวแอบกด <b>ทัพ → พีท</b> แล้วพิมพ์ประโยคที่พีทพูดเก็บไว้เป็นหลักฐาน · คนอื่นไม่รู้ว่าโดนจด ไปเฉลยตอนจบ',
+    do:s => s.jots.push({word:'ทัพ', pid:'d', q:'ข้าไปทัพรับใช้แผ่นดิน', t:1})},
+  {v:'pll', hl:'.alertbox', cap:'<b>อภิปรายครั้งที่ 1</b> เปิดให้ทุกคนพูด · ต้นพูดว่า "คนหัวล้านขี้อิจฉาทุกคน" บุ๊คเลยกด <b>ขอทัดทาน!</b> (เหมารวม) ขึ้นป้ายบนจอทุกคน',
+    do:s => { goPhase(s, 'debate1'); s.objs.push({by:'pll', st:'pend', t:1}); log(s, 'บุ๊ค ขอทัดทาน!', 'obj', {big:'ขอทัดทาน!', small:'บุ๊ค'}); }},
+  {v:'j', hl:'.jot', cap:'ตระลาการวินิจฉัย <b>ฟังขึ้น</b> → บุ๊ค +1 · และมิวแอบจดว่าต้นหลุดคำว่า <b>หัวล้าน</b>',
+    do:s => { s.objs[0].st = 'up'; log(s, 'ทัดทานของ บุ๊ค — ฟังขึ้น (+1)', 'obj', {big:'ฟังขึ้น'}); s.jots.push({word:'หัวล้าน', pid:'dl', q:'คนหัวล้านขี้อิจฉาทุกคน', t:2}); }},
+  {v:'w', hl:'.log', cap:'เฟิร์นตอบคำถามแบบกวนๆ จนต้นหลุดขำ → กด <b>ยั่วสำเร็จ!</b> ได้ +2 แล้วจั่วยั่วโทสะใบใหม่ทันที',
+    do:s => { s.taunts.push({target:'dl', card:s.wit.card, st:'ok', votes:{}}); s.wit.used.push(s.wit.card); log(s, 'พยานกลางยั่วสำเร็จ: ต้น — "ทำให้ใครก็ได้หัวเราะ" (+2)', 'taunt', {big:'ยั่วสำเร็จ!', small:'ต้น · ทำให้ใครก็ได้หัวเราะ'}); s.wit.card = 'ทำให้ใครก็ได้พูดแทรกคนอื่น'; }},
+  {v:'dl', hl:'.alertbox', cap:'ถ้าคนโดนทักคิดว่าไม่จริง กด <b>ไม่ยอมรับ</b> ได้ แล้วทั้งห้องโหวต ถ้าโหวตว่ามั่ว พยานกลาง −1'},
+  {v:'d', hl:'.chat', cap:'<b>พักศาล</b>: ตระลาการตั้ง<b>ประเด็นของศาล</b>ไว้ล่อคำ · แต่ละฝั่งพิมพ์กระซิบวางแผนกัน ฝั่งตรงข้ามไม่เห็น',
+    do:s => { s.taunts[0].final = 1; goPhase(s, 'recess'); s.issue = 'ถ้านางวันทองเลือกเองได้ นางจะเลือกใคร เพราะอะไร'; log(s, 'ประเด็นของศาล: ' + s.issue, 'issue'); s.chat.d.push({by:'d', txt:'ต้นพลาดแปลกๆ นะ ระวังหนอน'}, {by:'dl', txt:'เปล่านะ ขำจริงๆ 555'}); }},
+  {v:'d', hl:'.wormbtn', cap:'<b>อภิปรายครั้งที่ 2</b> ต้องตอบประเด็นของศาลก่อน · ตอนนี้เจ้าของความกด <b>ทนายเป็นหนอนบ่อนไส้!</b> ได้แล้ว ครั้งเดียว · พีทสงสัยต้น…',
+    do:s => goPhase(s, 'debate2')},
+  {v:'d', hl:'.log', cap:'<b>จับถูก!</b> พีท +2 · ต้นเสียเบี้ยหนอน +4 แต่ยังอยู่ฝั่งเดิม ต้องช่วยทีมจริงจังแล้ว (ถ้าจับผิด คนกล่าวหา −2)',
+    do:s => { s.accuse.def = {ok:true}; s.wormCaught = true; log(s, 'พีท กล่าวหาว่า ต้น เป็นหนอนบ่อนไส้ — จับถูก! (+2)', 'worm', {big:'จับหนอนบ่อนไส้ได้!', small:'ต้น คือหนอนบ่อนไส้'}); }},
+  {v:'j', hl:'.bench', cap:'<b>แถลงปิดความ</b> ทนายสรุปฝั่งละครึ่งนาที · บุ๊คพูดว่า "ขุนช้างอาจไม่หล่อ แต่<b>รวย</b>น้ำใจ" ← มิวจดอีกคำ',
+    do:s => { goPhase(s, 'closing'); s.jots.push({word:'รวย', pid:'pll', q:'ขุนช้างอาจไม่หล่อ แต่รวยน้ำใจ', t:3}); }},
+  {v:'j', hl:'.big-btn', cap:'<b>พิพากษา</b>: ตระลาการตัดสินว่าฝ่ายใดให้เหตุผลน่าฟังกว่า ฝั่งที่ชนะความได้คนละ +3',
+    do:s => goPhase(s, 'verdict')},
+  {v:'pl', hl:'.panel:last-of-type', cap:'<b>แฉความ</b> ขั้นแรก: ทุกคนทายว่าพยานกลางแอบฝักใฝ่ฝั่งไหน ทายถูก +1 · ถ้าไม่มีใครทายถูก พยานกลาง +1',
+    do:s => { s.verdict = 'p'; log(s, 'พิพากษา: ขุนช้าง ชนะความ', 'verdict', {big:'ขุนช้าง ชนะความ'}); goPhase(s, 'reveal'); Object.assign(s.guesses, {pl:'p', j:'d', d:'d', dl:'p'}); }},
+  {v:'pl', hl:'.panel:last-of-type', cap:'เปิด<b>วาจาต้องห้าม</b> พร้อมประโยคที่ศาลจดไว้ · คนพูดเสียพินัยครั้งละ 1 เบี้ย ครบ 3 คำ มิวได้โบนัส +3 · ใครไม่ยอมรับ กดให้ทั้งห้องโหวตได้',
+    do:s => { s.guesses.pll = 'p'; s.rstep = 1; }},
+  {v:'j', hl:'.panel:last-of-type', cap:'ตระลาการติ๊ก<b>กลอุบาย</b>ที่ทนายทำได้จริง (ศาลฟังมาทั้งความ และไม่ได้เบี้ยจากส่วนนี้ เลยเป็นกลาง)',
+    do:s => { s.rstep = 3; s.confirm.plaL = [1,1,0]; s.confirm.defL = [1,0,0]; }},
+  {v:'w', hl:'.panel:last-of-type', cap:'ทั้งห้องโหวต<b>ท่วงทีตัวละคร</b> ใบไหนอินจริงเกินครึ่ง ได้ +2',
+    do:s => { s.rstep = 4; const yes = {pla0:1, pla1:1, pla2:0, def0:1, def1:0, def2:1}; ['j','pll','dl','w','pl','d'].forEach(p => { s.votes[p] = {}; Object.entries(yes).forEach(([k, val]) => { if (!(k.startsWith('pla') && p === 'pl') && !(k.startsWith('def') && p === 'd')) s.votes[p][k] = val; }); }); }},
+  {v:'j', hl:'.scoretable', cap:'<b>ทำเนียบเบี้ย</b>: ผู้ชนะคือคน<b>เบี้ยมากที่สุด</b> ไม่ใช่ฝั่งที่ชนะความ · ฝั่งแพ้ยังลุ้นได้จากเกมซ้อนของตัวเอง',
+    do:s => { s.rstep = 5; }},
+];
+function startTour(){ Object.assign(ME, {room:'TOUR', pid:null, view:null}); seenLog = -1; gotoTour(0); }
+function gotoTour(i){
+  i = Math.max(0, Math.min(TSTEPS.length - 1, i));
+  const back = i < TOUR.i; TOUR.i = i;
+  const s = tourBase(); for (let k = 0; k <= i; k++) if (TSTEPS[k].do) TSTEPS[k].do(s);
+  TOUR.state = s; ME.view = TSTEPS[i].v;
+  if (back) seenLog = s.log.length;
+  render();
+  const el = document.querySelector(TSTEPS[i].hl);
+  if (el){ el.classList.add('tour-hl'); el.scrollIntoView({behavior:'smooth', block:'center'}); }
+}
+function renderTourBar(){
+  const st = TSTEPS[TOUR.i], s = TOUR.state, r = s.roles[st.v];
+  $('demobar').innerHTML = `<div class="tourbar"><div class="meta">ทัวร์วิธีเล่น · ขั้นที่ ${TOUR.i + 1}/${TSTEPS.length} · จอของ ${esc(pname(s, st.v))} (${esc(CASES.kc1.chars[r])})</div>
+    <div class="cap" id="tourCap">${st.cap}</div>
+    <div class="spread" style="margin-top:10px"><button class="ghost" data-act="tquit">ออกจากทัวร์</button>
+    <div class="row"><button class="ghost" data-act="tprev" ${TOUR.i ? '' : 'disabled'}>ก่อนหน้า</button><button data-act="tnext" ${TOUR.i < TSTEPS.length - 1 ? '' : 'disabled'}>ถัดไป</button></div></div></div>`;
+  $('demobar').style.cssText = 'border:none;background:none;padding:0;position:sticky;bottom:0;z-index:40';
+}
+document.addEventListener('keydown', e => {
+  if (ME.room !== 'TOUR' || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight') gotoTour(TOUR.i + 1);
+  if (e.key === 'ArrowLeft') gotoTour(TOUR.i - 1);
+});
+
+Net.on(render);
+if (ME.room === 'TOUR') ME.room = null;
+if (qs.has('tour')){ history.replaceState(null, '', location.pathname + '?nohowto'); ME.room = null; }
+if (ME.room && !Net.get(ME.room)){ ME.room = null; saveMe(); }
+render();
+if (qs.has('tour')) startTour();
+</script>
+</body>
+</html>

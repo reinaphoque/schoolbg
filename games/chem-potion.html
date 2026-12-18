@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ร้านยาแม่มด</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+/* เฉพาะเกมนี้ */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left;padding:12px 14px}
+.mode small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.mode.on{border-color:var(--accent);background:#f3f0fd}
+.devnote{background:#fff6dc;border:1px dashed #d9b44a;border-radius:10px;padding:10px 12px;font-size:13px;color:#6b5512;margin-top:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.customers{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.cust{border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.cust .who{font-size:12px;color:var(--muted)}
+.cust .ask{margin:4px 0;font-size:14px}
+.cust .want{font-weight:600}
+.cust .want small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.pbar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.pbar>div{height:100%;background:#7cc9a0}
+.pbar>div.low{background:#ee8f8f}
+.empty{color:var(--muted);font-size:14px;padding:10px}
+.cauldron{position:relative;background:#3b2f5c;border-radius:20px 20px 40px 40px;min-height:110px;padding:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.cauldron .ph{color:#b9b0d9;font-size:14px}
+.cauldron.boom{background:#8a2d2d}
+.fog{position:absolute;inset:0;border-radius:inherit;background:rgba(140,140,140,.85);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.chip{border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer;border:2px solid transparent;user-select:none}
+.chip.p{background:var(--pos-bg);color:var(--pos-ink);border-color:var(--pos)}
+.chip.n{background:var(--neg-bg);color:var(--neg-ink);border-color:var(--neg)}
+.chip.h{background:#f0eef6;color:var(--ink);border-color:var(--line)}
+.shelf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.shelf .chip{min-width:62px;text-align:center;font-size:18px}
+.shelf .chip small{display:block;font-size:11px;font-weight:400}
+.msg{text-align:center;min-height:24px;margin:10px 0;font-size:15px}
+.msg.ok{color:#2e8b57}.msg.bad{color:var(--err)}
+.teamdot{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:6px;vertical-align:middle}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.teambtn{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left}
+.teambtn.on{border-color:var(--accent);background:#f3f0fd}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><a href="../subject.html?s=chem">← เคมี</a><span class="tag" id="playerTag"></span></div>
+  <h1>ร้านยาแม่มด</h1>
+
+  <!-- วิธีเล่น + เลือกโหมด -->
+  <section id="s-intro">
+    <div class="panel">
+      <h2>วิธีเล่น</h2>
+      <div class="step"><span class="n">1</span><div>ลูกค้าเดินเข้าร้านมาบอกว่าอยากได้<b>ยาอะไร</b> แต่ละคนมีหลอดความอดทน</div></div>
+      <div class="step"><span class="n">2</span><div>แตะวัตถุดิบ (ไอออน) จากชั้นใส่<b>หม้อ</b> ใส่ตัวเดิมซ้ำได้ แตะในหม้อเพื่อเอาออก</div></div>
+      <div class="step"><span class="n">3</span><div>กด<b>ปรุง</b> · ประจุรวมไม่เป็น 0 → <b>หม้อระเบิด</b> ต้องรอล้าง 3 วินาที · ปรุงถูก → เสิร์ฟให้ลูกค้าอัตโนมัติ</div></div>
+      <div class="muted">ได้ 10 เหรียญต่อขวด + ทิปตามความอดทนที่เหลือ · ร้านเปิด 3 นาที</div>
+    </div>
+    <div class="panel">
+      <h2>เลือกโหมด</h2>
+      <div class="modes">
+        <button class="mode on" data-m="solo">เปิดร้านคนเดียว<small>ลูกค้าหนีครบ 3 คน = ร้านปิด</small></button>
+        <button class="mode" data-m="team">แข่งทีม<small>แย่งลูกค้ากัน · เสิร์ฟครบ 3 ขวดได้การ์ดป่วน</small></button>
+      </div>
+      <div id="teamPick" class="hidden">
+        <label>เลือกทีมของแท็บนี้</label>
+        <div class="teams" id="teamBtns"></div>
+        <label>ผู้เล่นที่เชื่อมต่ออยู่</label>
+        <div id="roster" class="muted">—</div>
+        <div class="devnote"><b>Dev mode:</b> ตอนนี้ยังไม่มีเซิร์ฟเวอร์ ให้เปิดหน้านี้<b>หลายแท็บบนเครื่องเดียว</b> (ใช้ Live Server) แต่ละแท็บเลือกคนละทีม แล้วกดเริ่มจากแท็บไหนก็ได้ แท็บนั้นจะเป็นเจ้าภาพ<br>ของจริง: ทีมระบบเปลี่ยนส่วน NET ให้คุยกับเซิร์ฟเวอร์ แต่ละคนเล่นจากเครื่องตัวเอง</div>
+      </div>
+      <div class="spread" style="margin-top:14px"><span class="tag" id="settingTag"></span><button id="btnStart">เปิดร้าน</button></div>
+      <div class="err" id="introErr" style="margin-top:6px;text-align:right"></div>
+    </div>
+  </section>
+
+  <!-- เล่น -->
+  <section id="s-play" class="hidden">
+    <div class="spread">
+      <div class="hud"><span class="tag" id="timeTag"></span><span class="tag" id="coinTag"></span><span class="tag" id="lifeTag"></span></div>
+      <div class="hud" id="teamHud"></div>
+    </div>
+    <div class="panel">
+      <h2>ลูกค้า</h2>
+      <div class="customers" id="customers"></div>
+    </div>
+    <div class="panel">
+      <div class="cauldron" id="cauldron"></div>
+      <div class="status" id="meter"></div>
+      <div class="row" style="justify-content:center">
+        <button class="ghost" id="btnDump">เททิ้ง</button>
+        <button id="btnBrew">ปรุง</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="shelf" id="shelf"></div>
+      <div class="row hidden" id="cardRow" style="justify-content:center;margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- ผล -->
+  <section id="s-result" class="hidden">
+    <div class="panel" id="resultBox"></div>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button id="btnReplay">กลับหน้าเลือกโหมด</button>
+      <a class="btn ghost" href="../subject.html?s=chem">เลือกเกมอื่น</a>
+    </div>
+  </section>
+</div>
+<script src="../shared/core.js"></script>
+<script src="../shared/howto.js"></script>
+<script src="../shared/tours.js"></script>
+<script>
+// ============================================================
+// ข้อมูล
+// ============================================================
+const IONS = {
+  Na:{s:'Na',c:1}, K:{s:'K',c:1}, Li:{s:'Li',c:1}, Ag:{s:'Ag',c:1}, NH4:{s:'NH<sub>4</sub>',c:1,poly:1},
+  Mg:{s:'Mg',c:2}, Ca:{s:'Ca',c:2}, Ba:{s:'Ba',c:2}, Zn:{s:'Zn',c:2}, Cu:{s:'Cu',c:2}, Fe2:{s:'Fe',c:2},
+  Cl:{s:'Cl',c:-1}, F:{s:'F',c:-1}, I:{s:'I',c:-1}, Br:{s:'Br',c:-1},
+  O:{s:'O',c:-2}, S:{s:'S',c:-2},
+  OH:{s:'OH',c:-1,poly:1}, NO3:{s:'NO<sub>3</sub>',c:-1,poly:1}, HCO3:{s:'HCO<sub>3</sub>',c:-1,poly:1}, MnO4:{s:'MnO<sub>4</sub>',c:-1,poly:1},
+  SO4:{s:'SO<sub>4</sub>',c:-2,poly:1}, CO3:{s:'CO<sub>3</sub>',c:-2,poly:1}, PO4:{s:'PO<sub>4</sub>',c:-3,poly:1}
+};
+// [ชื่อเรียก, ชื่อสาร, ลูกค้าพูดว่า, ไอออนบวก, ไอออนลบ]
+const POTIONS = [
+  ['เกลือแกง','โซเดียมคลอไรด์','ขอเกลือไว้ปรุงอาหารหน่อย','Na','Cl'],
+  ['เกลือโซเดียมต่ำ','โพแทสเซียมคลอไรด์','หมอให้ลดโซเดียม ขอเกลือแบบอื่น','K','Cl'],
+  ['สารกันฟันผุ','โซเดียมฟลูออไรด์','จะทำยาสีฟัน ขอสารกันฟันผุ','Na','F'],
+  ['สารเสริมไอโอดีน','โพแทสเซียมไอโอไดด์','ขอสารใส่เกลือกันคอพอก','K','I'],
+  ['ผงฟู','โซเดียมไฮโดรเจนคาร์บอเนต','จะทำขนม ขอผงให้ขนมฟู','Na','HCO3'],
+  ['ยาลดกรด','แมกนีเซียมไฮดรอกไซด์','แสบท้อง กรดไหลย้อน','Mg','OH'],
+  ['ปูนขาว','แคลเซียมไฮดรอกไซด์','ดินในสวนเปรี้ยว ขอปูนขาว','Ca','OH'],
+  ['ปูนดิบ','แคลเซียมออกไซด์','ขอซองกันชื้นใส่ถุงสาหร่าย','Ca','O'],
+  ['ชอล์ก','แคลเซียมคาร์บอเนต','ชอล์กเขียนกระดานหมดแล้ว','Ca','CO3'],
+  ['สารดูดความชื้น','แคลเซียมคลอไรด์','ตู้เสื้อผ้าชื้นมาก','Ca','Cl'],
+  ['ด่างทับทิม','โพแทสเซียมเปอร์แมงกาเนต','ขอยาแช่ล้างผัก','K','MnO4'],
+  ['ดีเกลือ','แมกนีเซียมซัลเฟต','ท้องผูกมาสามวันแล้ว','Mg','SO4'],
+  ['ยาบำรุงเลือด','ไอร์ออน(II)ซัลเฟต','หมอบอกว่าขาดธาตุเหล็ก','Fe2','SO4'],
+  ['ครีมทาผื่น','ซิงก์ออกไซด์','ลูกเป็นผื่นผ้าอ้อม','Zn','O'],
+  ['ยาจี้หูด','ซิลเวอร์ไนเตรต','มีหูดขึ้นที่นิ้ว','Ag','NO3'],
+  ['จุนสี','คอปเปอร์(II)ซัลเฟต','บ่อปลามีตะไคร่ขึ้นเต็ม','Cu','SO4'],
+  ['ดินประสิว','โพแทสเซียมไนเตรต','ทำกุนเชียง อยากให้สีสวย','K','NO3'],
+  ['โซดาไฟ','โซเดียมไฮดรอกไซด์','ท่อน้ำตัน ขอสารล้างท่อ','Na','OH'],
+  ['ปุ๋ยนาข้าว','แอมโมเนียมซัลเฟต','ขอปุ๋ย 21-0-0 ใส่นา','NH4','SO4'],
+  ['โซดาแอช','โซเดียมคาร์บอเนต','จะหลอมแก้ว ขอโซดาแอช','Na','CO3'],
+  ['แป้งเอกซเรย์','แบเรียมซัลเฟต','หมอจะเอกซเรย์ลำไส้','Ba','SO4'],
+  ['แร่ธาตุเสริมกระดูก','แคลเซียมฟอสเฟต','อยากให้กระดูกแข็งแรง','Ca','PO4'],
+].map(([common, chem, ask, cat, an], i) => ({key:'p'+i, common, chem, ask, cat, an}));
+const potionByIons = (cat, an) => POTIONS.find(p => p.cat === cat && p.an === an);
+const potionByKey = k => POTIONS.find(p => p.key === k);
+const NAMES = ['ป้าแดง','ลุงหมึก','น้องมะปราง','พี่หมี','ยายจ้อย','คุณแมวน้ำ','อาจารย์นกฮูก','เจ๊ไก่','น้องต้นกล้า','ลุงคางคก'];
+const TEAMS = {1:{name:'ทีมค้างคาว',color:'#c0392b'}, 2:{name:'ทีมแมวดำ',color:'#2c6fbb'}, 3:{name:'ทีมคางคก',color:'#2e8b57'}, 4:{name:'ทีมนกฮูก',color:'#c9930a'}};
+const CARD_TH = {smoke:'ควันพิษ', cat:'แมวซน'};
+
+// ============================================================
+// เคมี
+// ============================================================
+const gcd = (a,b) => b ? gcd(b, a % b) : a;
+const chargeTxt = c => (Math.abs(c) > 1 ? Math.abs(c) : '') + (c > 0 ? '+' : '−');
+function counts(cat, an){ const a = IONS[cat].c, b = -IONS[an].c, g = gcd(a,b); return [b/g, a/g]; }
+function part(key, n){ const ion = IONS[key]; if (n === 1) return ion.s; return ion.poly ? `(${ion.s})<sub>${n}</sub>` : `${ion.s}<sub>${n}</sub>`; }
+const formula = p => { const [nc, na] = counts(p.cat, p.an); return part(p.cat, nc) + part(p.an, na); };
+
+// ตรวจของในหม้อ -> {kind:'boom'|'mess'|'potion', potion}
+function judge(pot){
+  const sum = pot.reduce((s,k) => s + IONS[k].c, 0);
+  if (sum !== 0) return {kind:'boom', sum};
+  const tally = {}; pot.forEach(k => tally[k] = (tally[k] || 0) + 1);
+  const keys = Object.keys(tally);
+  const cat = keys.find(k => IONS[k].c > 0), an = keys.find(k => IONS[k].c < 0);
+  if (keys.length !== 2 || !cat || !an) return {kind:'mess'};
+  const [nc, na] = counts(cat, an);
+  if (tally[cat] !== nc || tally[an] !== na) return {kind:'mess'};   // สมดุลแต่ไม่ใช่สูตรอย่างต่ำ เช่น Na2Cl2
+  const p = potionByIons(cat, an);
+  return p ? {kind:'potion', potion:p} : {kind:'unknown', cat, an};
+}
+
+// ============================================================
+// การตั้งค่า / ความยาก
+// ============================================================
+const player = requirePlayer('../') || {name:'', id:''};
+const st = getSettings();
+mountSettings({diffNotes:{"easy": "การ์ดโชว์ประจุ + มาตรวัดเป็นตัวเลข", "mid": "ซ่อนประจุ มาตรวัดบอกแค่บวก/ลบ · ลูกค้าใจร้อนขึ้น", "hard": "บอกแค่ชื่อเรียก (เช่น \"ดีเกลือ\") ไม่บอกชื่อสาร · ลูกค้าใจร้อนสุด"}, extras:[]});
+$('playerTag').textContent = `${player.name} (${player.id})`;
+$('settingTag').textContent = `ระดับ: ${DIFF_TH[st.difficulty]}`;
+const CFG = {
+  easy:{patience:40, spawn:9},
+  mid: {patience:32, spawn:8},
+  hard:{patience:26, spawn:7},
+}[st.difficulty];
+const DAY = 180, MAX_Q = 3, BOOM_LOCK = 3, EFFECT_TIME = 10;
+
+// ============================================================
+// NET — ช่องทางส่งข้อความระหว่างแท็บ (dev mode)
+// ของจริง: เปลี่ยนแค่ send/on ให้คุยกับเซิร์ฟเวอร์ (WebSocket / Firebase)
+// send() ส่งถึงตัวเองด้วย เพื่อให้แท็บเจ้าภาพใช้โค้ดเส้นทางเดียวกับคนอื่น
+// ============================================================
+const TAB = Math.random().toString(36).slice(2, 8);
+const NET = (() => {
+  const handlers = [];
+  let ch = null;
+  try { ch = new BroadcastChannel('edu-potion-room'); ch.onmessage = e => handlers.forEach(h => h(e.data)); } catch(e){}
+  if (!ch) window.addEventListener('storage', e => {
+    if (e.key === 'edu-potion-msg' && e.newValue) handlers.forEach(h => h(JSON.parse(e.newValue).m));
+  });
+  return {
+    send(m){
+      if (ch) ch.postMessage(m);
+      else try { localStorage.setItem('edu-potion-msg', JSON.stringify({m, r:Math.random()})); } catch(e){}
+      handlers.forEach(h => h(m));
+    },
+    on(h){ handlers.push(h); },
+  };
+})();
+
+// ============================================================
+// สถานะเกม
+// S = สถานะร้าน (โหมดเดี่ยว: แท็บนี้ถือเอง · โหมดทีม: เจ้าภาพถือ แล้วส่งให้ทุกแท็บ)
+// ============================================================
+let mode = 'solo', myTeam = 1, hostTab = null, S = null;
+let pot = [], lockUntil = 0, explosions = 0, effects = {smoke:0, cat:0}, shelfOrder = null;
+let loop = null, lastTick = 0, msgTimer = null, roster = {}, resultSaved = false;
+const isHost = () => mode === 'solo' || hostTab === TAB;
+const now = () => performance.now() / 1000;
+
+function newState(teams){
+  const S = {running:true, timeLeft:DAY, nextSpawn:1, customers:[], seq:0, coins:0, served:0, arrived:0, hearts:3, lost:[], teams:{}};
+  teams.forEach(t => S.teams[t] = {coins:0, served:0, cards:{smoke:0, cat:0}});
+  return S;
+}
+
+// ---------- จำลองร้าน (เฉพาะแท็บที่ถือสถานะ) ----------
+function simulate(dt){
+  if (!S.running) return;
+  S.timeLeft -= dt;
+  S.nextSpawn -= dt;
+  if (S.nextSpawn <= 0 && S.customers.length < MAX_Q){
+    // ไม่ให้ลูกค้าในคิวขอยาซ้ำกัน
+    const taken = new Set(S.customers.map(c => c.key));
+    const p = shuffle(POTIONS).find(p => !taken.has(p.key));
+    S.customers.push({id:++S.seq, key:p.key, who:NAMES[Math.floor(Math.random()*NAMES.length)], patience:CFG.patience, max:CFG.patience});
+    S.arrived++;
+    S.nextSpawn = CFG.spawn * (0.7 + Math.random() * 0.6);
+  }
+  S.customers.forEach(c => c.patience -= dt);
+  const left = S.customers.filter(c => c.patience <= 0);
+  if (left.length){
+    S.customers = S.customers.filter(c => c.patience > 0);
+    if (mode === 'solo'){ S.hearts -= left.length; left.forEach(c => S.lost.push(potionByKey(c.key).common)); }
+  }
+  if (S.timeLeft <= 0 || (mode === 'solo' && S.hearts <= 0)){ S.running = false; S.timeLeft = Math.max(0, S.timeLeft); }
+}
+
+// เสิร์ฟยา key ให้ลูกค้าที่ใกล้หมดความอดทนที่สุด · คืนจำนวนเหรียญ หรือ 0 ถ้าไม่มีใครสั่ง
+function serve(key, team){
+  const c = S.customers.filter(c => c.key === key).sort((a,b) => a.patience - b.patience)[0];
+  if (!c) return 0;
+  S.customers = S.customers.filter(x => x !== c);
+  const gained = 10 + Math.round(c.patience / c.max * 10);
+  if (mode === 'solo'){ S.coins += gained; S.served++; }
+  else {
+    const T = S.teams[team]; T.coins += gained; T.served++;
+    if (T.served % 3 === 0){ const k = Math.random() < 0.5 ? 'smoke' : 'cat'; T.cards[k]++; }
+  }
+  return gained;
+}
+
+// ============================================================
+// ข้อความระหว่างแท็บ
+// ============================================================
+NET.on(m => {
+  if (m.type === 'hello'){                       // ใครอยู่ในห้องบ้าง
+    roster[m.tab] = {team:m.team, name:m.name, seen:Date.now()};
+    renderRoster();
+  }
+  if (mode !== 'team') return;
+  if (m.type === 'start'){
+    hostTab = m.host; resultSaved = false;
+    if (isHost()) S = newState(m.teams);
+    beginPlay();
+  }
+  if (m.type === 'state' && !isHost()){ S = m.S; }
+  if (m.type === 'serve' && isHost()){
+    const gained = S.running ? serve(m.key, m.team) : 0;
+    NET.send({type:'serveResult', to:m.tab, key:m.key, gained});
+  }
+  if (m.type === 'serveResult' && m.to === TAB){
+    const p = potionByKey(m.key);
+    if (m.gained) say(`เสิร์ฟ${p.common}! +${m.gained} เหรียญ`, 'ok');
+    else say(`ปรุง${p.common}ได้ แต่ทีมอื่นเสิร์ฟไปก่อนแล้ว`, 'bad');
+  }
+  if (m.type === 'sabotage' && isHost()){
+    const T = S.teams[m.team];
+    if (T && T.cards[m.kind] > 0){ T.cards[m.kind]--; NET.send({type:'effect', kind:m.kind, from:m.team}); }
+  }
+  if (m.type === 'effect' && m.from !== myTeam && S){
+    effects[m.kind] = now() + EFFECT_TIME;
+    if (m.kind === 'cat'){ shelfOrder = shuffle(shelfKeys()); renderShelf(); }
+    say(`${TEAMS[m.from].name} ใช้การ์ด${CARD_TH[m.kind]}ใส่เรา!`, 'bad');
+  }
+});
+
+// ประกาศตัวเองทุกวินาทีตอนอยู่หน้าเลือกทีม
+setInterval(() => {
+  if (mode === 'team' && !$('s-intro').classList.contains('hidden')) NET.send({type:'hello', tab:TAB, team:myTeam, name:player.name});
+}, 1000);
+
+// ============================================================
+// หน้าเลือกโหมด
+// ============================================================
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => {
+  mode = b.dataset.m;
+  document.querySelectorAll('.mode').forEach(x => x.classList.toggle('on', x === b));
+  $('teamPick').classList.toggle('hidden', mode !== 'team');
+  $('introErr').textContent = '';
+});
+$('teamBtns').innerHTML = Object.entries(TEAMS).map(([t, T]) =>
+  `<button class="teambtn ${t == 1 ? 'on' : ''}" data-t="${t}"><span class="teamdot" style="background:${T.color}"></span>${T.name}</button>`).join('');
+$('teamBtns').querySelectorAll('.teambtn').forEach(b => b.onclick = () => {
+  myTeam = +b.dataset.t;
+  $('teamBtns').querySelectorAll('.teambtn').forEach(x => x.classList.toggle('on', x === b));
+  NET.send({type:'hello', tab:TAB, team:myTeam, name:player.name});
+});
+function liveRoster(){ const t = Date.now(); return Object.entries(roster).filter(([, r]) => t - r.seen < 3000); }
+function renderRoster(){
+  const list = liveRoster();
+  $('roster').innerHTML = list.length ? list.map(([tab, r]) =>
+    `<div><span class="teamdot" style="background:${TEAMS[r.team].color}"></span>${esc(r.name)} · ${TEAMS[r.team].name}${tab === TAB ? ' (แท็บนี้)' : ''}</div>`).join('') : '—';
+}
+setInterval(renderRoster, 1000);
+
+$('btnStart').onclick = () => {
+  if (mode === 'solo'){ S = newState([]); beginPlay(); return; }
+  NET.send({type:'hello', tab:TAB, team:myTeam, name:player.name});
+  const teams = [...new Set(liveRoster().map(([, r]) => r.team).concat(myTeam))].sort();
+  if (teams.length < 2){ $('introErr').textContent = 'ต้องมีอย่างน้อย 2 ทีม — เปิดหน้านี้อีกแท็บแล้วเลือกทีมอื่น'; return; }
+  NET.send({type:'start', host:TAB, teams});
+};
+$('btnReplay').onclick = () => { clearInterval(loop); show('s-intro'); };
+
+// ============================================================
+// เล่น
+// ============================================================
+function show(id){ ['s-intro','s-play','s-result'].forEach(s => $(s).classList.toggle('hidden', s !== id)); try { window.scrollTo(0,0); } catch(e){} }
+
+function beginPlay(){
+  pot = []; lockUntil = 0; explosions = 0; effects = {smoke:0, cat:0}; shelfOrder = null;
+  $('cardRow').classList.toggle('hidden', mode !== 'team');
+  $('lifeTag').classList.toggle('hidden', mode !== 'solo');
+  show('s-play');
+  say(mode === 'team' ? `คุณอยู่${TEAMS[myTeam].name}` : 'ร้านเปิดแล้ว!', 'ok');
+  renderShelf(); renderPot();
+  clearInterval(loop); lastTick = now();
+  let sinceSync = 0;
+  loop = setInterval(() => {
+    const t = now(), dt = t - lastTick; lastTick = t;
+    if (isHost() && S){
+      simulate(dt);
+      sinceSync += dt;
+      if (mode === 'team' && (sinceSync > 0.25 || !S.running)){ sinceSync = 0; NET.send({type:'state', S}); }
+    }
+    if (shelfOrder && t > effects.cat){ shelfOrder = null; renderShelf(); }
+    if (S) render();
+    if (S && !S.running) finish();
+  }, 100);
+}
+
+function render(){
+  $('timeTag').textContent = `เวลา ${Math.ceil(S.timeLeft)} วิ`;
+  if (mode === 'solo'){
+    $('coinTag').textContent = `เหรียญ ${S.coins}`;
+    $('lifeTag').textContent = 'หัวใจ ' + '♥'.repeat(Math.max(0, S.hearts)) + '♡'.repeat(3 - Math.max(0, S.hearts));
+    $('teamHud').innerHTML = '';
+  } else {
+    const T = S.teams[myTeam] || {coins:0, cards:{smoke:0, cat:0}};
+    $('coinTag').textContent = `${TEAMS[myTeam].name} ${T.coins} เหรียญ`;
+    $('teamHud').innerHTML = Object.entries(S.teams).map(([t, x]) =>
+      `<span class="tag"><span class="teamdot" style="background:${TEAMS[t].color}"></span>${x.coins}</span>`).join('');
+    const cards = Object.keys(CARD_TH).map(k =>
+      `<button class="ghost" data-k="${k}" ${T.cards[k] ? '' : 'disabled'}>การ์ด${CARD_TH[k]} (${T.cards[k]})</button>`).join('');
+    if ($('cardRow').dataset.sig !== cards){
+      $('cardRow').dataset.sig = cards; $('cardRow').innerHTML = cards;
+      $('cardRow').querySelectorAll('button').forEach(b => b.onclick = () => NET.send({type:'sabotage', team:myTeam, kind:b.dataset.k}));
+    }
+  }
+  // ลูกค้า
+  $('customers').innerHTML = S.customers.length ? S.customers.map(c => {
+    const p = potionByKey(c.key), pct = Math.max(0, c.patience / c.max * 100);
+    const want = st.difficulty === 'hard' ? p.common : `${p.common}<small>${p.chem}</small>`;
+    return `<div class="cust"><div class="who">${c.who}</div><div class="ask">"${p.ask}"</div>
+      <div class="want">${want}</div><div class="pbar"><div class="${pct < 30 ? 'low' : ''}" style="width:${pct}%"></div></div></div>`;
+  }).join('') : '<div class="empty">ยังไม่มีลูกค้า…</div>';
+  renderMeter();
+  updateButtons();
+}
+function updateButtons(){
+  const locked = now() < lockUntil;
+  $('btnBrew').disabled = locked || !pot.length;
+  $('btnDump').disabled = locked || !pot.length;
+  $('cauldron').classList.toggle('boom', locked);
+}
+
+// ---------- ชั้นวัตถุดิบ ----------
+function shelfKeys(){
+  const used = Object.keys(IONS);
+  return used.filter(k => IONS[k].c > 0).concat(used.filter(k => IONS[k].c < 0));
+}
+function chipCls(k){ return st.difficulty === 'easy' ? (IONS[k].c > 0 ? 'p' : 'n') : 'h'; }
+function chipLabel(k, small){
+  const ion = IONS[k], show = st.difficulty === 'easy';
+  return `${ion.s}<sup>${show ? chargeTxt(ion.c) : ''}</sup>` + (small ? `<small>${show ? 'ประจุ ' + chargeTxt(ion.c) : (k === 'Fe2' ? 'Fe(II)' : '&nbsp;')}</small>` : '');
+}
+function renderShelf(){
+  const keys = shelfOrder || shelfKeys();
+  $('shelf').innerHTML = keys.map(k => `<div class="chip ${chipCls(k)}" data-k="${k}">${chipLabel(k, true)}</div>`).join('');
+  $('shelf').querySelectorAll('.chip').forEach(el => el.onclick = () => {
+    if (now() < lockUntil || pot.length >= 10 || !S || !S.running) return;
+    pot.push(el.dataset.k); renderPot();
+  });
+}
+
+// ---------- หม้อ ----------
+function renderPot(){
+  const fog = now() < effects.smoke ? '<div class="fog">ควันพิษ! มองไม่เห็นหม้อ</div>' : '';
+  $('cauldron').innerHTML = (pot.length
+    ? pot.map((k,i) => `<div class="chip ${chipCls(k)}" data-i="${i}">${chipLabel(k)}</div>`).join('')
+    : '<span class="ph">หม้อว่าง — แตะวัตถุดิบจากชั้นด้านล่าง</span>') + fog;
+  $('cauldron').querySelectorAll('.chip').forEach(el => el.onclick = () => {
+    if (now() < lockUntil) return;
+    pot.splice(+el.dataset.i, 1); renderPot();
+  });
+  renderMeter();
+  updateButtons();
+}
+let fogWas = false;
+function renderMeter(){
+  const fogged = now() < effects.smoke;
+  if (fogged !== fogWas){ fogWas = fogged; renderPot(); return; }
+  const sum = pot.reduce((s,k) => s + IONS[k].c, 0);
+  let html = '';
+  if (fogged) html = 'มาตรวัดโดนควันบัง';
+  else if (st.difficulty === 'easy') html = `ประจุรวม <b style="color:${sum === 0 && pot.length ? '#2e8b57' : 'inherit'}">${sum > 0 ? '+' : ''}${sum}</b>`;
+  else if (st.difficulty === 'mid') html = pot.length ? `ประจุรวม: <b>${sum === 0 ? 'สมดุล' : sum > 0 ? 'บวกเกิน' : 'ลบเกิน'}</b>` : 'ประจุรวม: —';
+  $('meter').innerHTML = html;
+}
+
+function say(text, kind){
+  $('msg').className = 'msg ' + (kind || '');
+  $('msg').innerHTML = text;
+  clearTimeout(msgTimer); msgTimer = setTimeout(() => $('msg').textContent = '', 3500);
+}
+
+$('btnDump').onclick = () => { pot = []; renderPot(); };
+$('btnBrew').onclick = () => {
+  if (!pot.length || now() < lockUntil || !S.running) return;
+  const r = judge(pot);
+  pot = [];
+  if (r.kind === 'boom'){
+    explosions++; lockUntil = now() + BOOM_LOCK;
+    say(`ตูม! หม้อระเบิด ประจุรวม ${r.sum > 0 ? '+' : ''}${r.sum} ไม่ใช่ 0 · รอล้างหม้อ ${BOOM_LOCK} วิ`, 'bad');
+    setTimeout(renderPot, BOOM_LOCK * 1000 + 50);
+  } else if (r.kind === 'mess'){
+    say('ยาเละ — ประจุสมดุลแต่สัดส่วนไม่ใช่สูตรอย่างต่ำ หรือผสมหลายอย่างเกินไป', 'bad');
+  } else if (r.kind === 'unknown'){
+    say(`ได้ ${part(r.cat, counts(r.cat, r.an)[0])}${part(r.an, counts(r.cat, r.an)[1])} แต่ร้านเราไม่ได้ขายตัวนี้`, 'bad');
+  } else {
+    const p = r.potion;
+    if (mode === 'solo'){
+      const gained = serve(p.key);
+      if (gained) say(`เสิร์ฟ${p.common} ${formula(p)} +${gained} เหรียญ`, 'ok');
+      else say(`ปรุง${p.common} ${formula(p)} ได้ แต่ไม่มีลูกค้าสั่ง`, 'bad');
+    } else {
+      NET.send({type:'serve', tab:TAB, team:myTeam, key:p.key});
+    }
+  }
+  renderPot();
+};
+
+// ============================================================
+// จบวัน
+// ============================================================
+function finish(){
+  clearInterval(loop);
+  let html;
+  if (mode === 'solo'){
+    if (!resultSaved){
+      saveResult({gameId:'chem-potion', score:S.coins, correct:S.served, total:S.arrived, wrong:S.lost});
+      resultSaved = true;
+    }
+    html = `<h2>${S.hearts <= 0 ? 'ร้านปิดก่อนเวลา — ลูกค้าหนีครบ 3 คน' : 'ปิดร้าน!'}</h2>
+      <div class="big">${S.coins} เหรียญ</div>
+      <div class="center">เสิร์ฟ ${S.served}/${S.arrived} คน · หม้อระเบิด ${explosions} ครั้ง</div>` +
+      (S.lost.length ? `<div class="muted" style="margin-top:14px">ลูกค้าที่เดินออก: ${S.lost.join(', ')}</div>` : '');
+  } else {
+    const T = S.teams[myTeam] || {coins:0, served:0};
+    if (!resultSaved){
+      saveResult({gameId:'chem-potion', score:T.coins, correct:T.served, total:T.served, wrong:[]});
+      resultSaved = true;
+    }
+    const rank = Object.entries(S.teams).sort((a,b) => b[1].coins - a[1].coins);
+    html = `<h2>${rank[0][0] == myTeam ? 'ทีมเราชนะ!' : `${TEAMS[rank[0][0]].name} ชนะ`}</h2>
+      <table><tr><th>#</th><th>ทีม</th><th>เหรียญ</th><th>เสิร์ฟ</th></tr>` +
+      rank.map(([t, x], i) => `<tr><td>${i+1}</td><td><span class="teamdot" style="background:${TEAMS[t].color}"></span>${TEAMS[t].name}${t == myTeam ? ' (เรา)' : ''}</td><td>${x.coins}</td><td>${x.served}</td></tr>`).join('') +
+      `</table><div class="muted" style="margin-top:10px">หม้อของเราระเบิด ${explosions} ครั้ง</div>`;
+  }
+  $('resultBox').innerHTML = html;
+  show('s-result');
+}
+</script>
+</body>
+</html>

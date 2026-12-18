@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตารางธาตุ</title>
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><a href="../subject.html?s=chem">← เคมี</a><span class="tag" id="playerTag"></span></div>
+  <h1 id="gameTitle"></h1>
+
+  <!-- วิธีเล่น -->
+  <section id="s-intro">
+    <div class="panel">
+      <h2>วิธีเล่น</h2>
+      <div class="step"><span class="n">1</span><div>เกมจะขึ้น<b>ชื่อธาตุ</b> เช่น "โซเดียม"</div></div>
+      <div class="step"><span class="n">2</span><div><b>แตะช่องธาตุ</b>ในตารางที่คิดว่าใช่ ถ้าเปลี่ยนใจก็แตะช่องอื่นได้</div></div>
+      <div class="step"><span class="n">3</span><div>กด<b>ยืนยัน</b> แล้วเกมจะเฉลยว่าธาตุนี้อยู่หมู่ไหน คาบไหน</div></div>
+      <div class="muted">10 ข้อ ข้อละ 15 วินาที · ตอบถูกได้ 100 + โบนัสตามเวลาที่เหลือ · ตอบผิดไม่ลบคะแนน<br>
+        ระวังธาตุที่สัญลักษณ์มาจากภาษาละติน เช่น โซเดียม = Na (Natrium), เหล็ก = Fe (Ferrum)</div>
+      <div class="spread" style="margin-top:14px"><span class="tag" id="settingTag"></span><button id="btnStart">เริ่มเล่น</button></div>
+    </div>
+  </section>
+
+  <!-- เล่น -->
+  <section id="s-play" class="hidden">
+    <div class="spread"><span class="tag" id="qCount"></span><span class="tag" id="scoreTag"></span></div>
+    <div class="panel">
+      <div class="timer"><div id="timerBar"></div></div>
+      <div class="target" id="target"></div>
+      <div class="hint" id="hint"></div>
+      <div id="playArea">
+        <div class="status" id="selTxt"></div>
+        <div class="ptwrap"><div class="pt" id="pt"></div></div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:16px"><button id="btnSubmit">ยืนยัน</button></div>
+      <div id="feedback" class="hidden"></div>
+    </div>
+  </section>
+
+  <!-- ผล -->
+  <section id="s-result" class="hidden">
+    <div class="panel" id="resultBox"></div>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button id="btnReplay">เล่นอีกรอบ</button>
+      <a class="btn ghost" href="../subject.html?s=chem">เลือกเกมอื่น</a>
+    </div>
+  </section>
+</div>
+<script src="../shared/core.js"></script>
+<script src="../shared/howto.js"></script>
+<script src="../shared/tours.js"></script>
+<script src="../shared/periodic.js"></script>
+<script src="../shared/game-runner.js"></script>
+<script>
+// [สัญลักษณ์, ชื่อไทย, ชื่อละติน (ถ้าสัญลักษณ์มาจากละติน)]
+const ELEMENTS = [
+  ['H','ไฮโดรเจน'], ['He','ฮีเลียม'], ['Li','ลิเทียม'], ['Be','เบริลเลียม'], ['B','โบรอน'],
+  ['C','คาร์บอน'], ['N','ไนโตรเจน'], ['O','ออกซิเจน'], ['F','ฟลูออรีน'], ['Ne','นีออน'],
+  ['Na','โซเดียม','Natrium'], ['Mg','แมกนีเซียม'], ['Al','อะลูมิเนียม'], ['Si','ซิลิคอน'], ['P','ฟอสฟอรัส'],
+  ['S','กำมะถัน (ซัลเฟอร์)'], ['Cl','คลอรีน'], ['Ar','อาร์กอน'], ['K','โพแทสเซียม','Kalium'], ['Ca','แคลเซียม'],
+  ['Ti','ไทเทเนียม'], ['Cr','โครเมียม'], ['Mn','แมงกานีส'], ['Fe','เหล็ก','Ferrum'], ['Co','โคบอลต์'],
+  ['Ni','นิกเกิล'], ['Cu','ทองแดง','Cuprum'], ['Zn','สังกะสี'], ['Br','โบรมีน'], ['Kr','คริปทอน'],
+  ['Sr','สตรอนเชียม'], ['Ag','เงิน','Argentum'], ['Sn','ดีบุก','Stannum'], ['I','ไอโอดีน'], ['Xe','ซีนอน'],
+  ['Cs','ซีเซียม'], ['Ba','แบเรียม'], ['W','ทังสเตน','Wolfram'], ['Pt','แพลทินัม'], ['Au','ทองคำ','Aurum'],
+  ['Hg','ปรอท','Hydrargyrum'], ['Pb','ตะกั่ว','Plumbum'], ['Rn','เรดอน'], ['U','ยูเรเนียม']
+].map(([s, th, latin]) => ({s, th, latin}));
+
+const diff = getSettings().difficulty;
+mountSettings({diffNotes:{"easy": "20 ธาตุแรก + บอกสัญลักษณ์", "mid": "บอกคาบ", "hard": "บอกแค่ชื่อธาตุ"}, extras:[]});
+let selected = null;
+
+$('pt').innerHTML = ptHTML({click:true, noCharge:true});
+$('pt').querySelectorAll('.el.click').forEach(el => el.onclick = () => {
+  if ($('btnSubmit').disabled) return;
+  selected = el.dataset.s;
+  $('pt').querySelectorAll('.el').forEach(x => x.classList.toggle('sel', x === el));
+  $('selTxt').innerHTML = `เลือก <b>${selected}</b> · กดยืนยันได้เลย`;
+});
+
+setupGame({
+  gameId: 'chem-periodic',
+
+  pickQuestions(){
+    const pool = diff === 'easy' ? ELEMENTS.filter(e => elInfo(e.s).z <= 20) : ELEMENTS;
+    return shuffle(pool);
+  },
+
+  show(q){
+    selected = null;
+    $('target').textContent = q.th;
+    $('hint').textContent = diff === 'easy' ? `สัญลักษณ์ ${q.s}` : diff === 'mid' ? `อยู่คาบที่ ${elInfo(q.s).period}` : '';
+    $('pt').querySelectorAll('.el').forEach(el => el.classList.remove('sel','right','wrong'));
+    $('selTxt').textContent = 'แตะธาตุในตาราง แล้วกดยืนยัน';
+  },
+
+  check(q, timeout){
+    if (!timeout && !selected){ $('selTxt').innerHTML = '<span class="err">แตะเลือกธาตุก่อนนะ</span>'; return null; }
+    const info = elInfo(q.s);
+    $('pt').querySelectorAll('.el').forEach(el => {
+      el.classList.remove('sel');
+      if (el.dataset.s === q.s) el.classList.add('right');
+      else if (el.dataset.s === selected) el.classList.add('wrong');
+    });
+    return {
+      ok: !timeout && selected === q.s,
+      answer: q.s,
+      label: q.th,
+      explain: `${q.th} = ${q.s} · เลขอะตอม ${info.z} · ${info.group ? 'หมู่ ' + info.group + ' · ' : ''}คาบ ${info.period}` +
+               (q.latin ? `<br>สัญลักษณ์ ${q.s} มาจากชื่อละติน <i>${q.latin}</i>` : ''),
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local / secrets (เผื่อต่อ Firebase ทีหลัง)
+.env
+.env.*
+*.local.*
+firebase-debug.log
+.firebase/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Test output
+node_modules/
+test-results/
+*.png.tmp
+
+# สไลด์พิทช์ (ไม่ขึ้น repo สาธารณะ)
+*.pptx

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เลือกเกม</title>
+<link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a href="index.html">← เลือกวิชา</a>
+    <span class="tag" id="playerTag"></span>
+  </div>
+  <h1 id="subjectName"></h1>
+  <div class="panel"><div class="grid" id="gameGrid"></div></div>
+</div>
+<script src="shared/core.js"></script>
+<script>
+const p = requirePlayer('') || {name:'', id:''};   // ยังไม่ล็อกอิน -> กำลังเด้งไปหน้าแรก
+$('playerTag').textContent = `${p.name} (${p.id})`;
+const key = new URLSearchParams(location.search).get('s');
+const subject = SUBJECTS[key];
+if (!subject) location.href = 'index.html';
+$('subjectName').textContent = subject.name;
+const games = GAMES.filter(g => g.subject === key);
+$('gameGrid').innerHTML = games.length ? games.map(g =>
+  `<a class="card game ${g.ready ? '' : 'soon'}" style="--box:${subject.color}" href="${g.ready ? g.file : '#'}">
+     ${g.art ? `<img class="boxart" src="${g.art}" alt="">` : `<span class="boxart"><span>${g.badge || g.name[0]}</span></span>`}
+     <span><b>${g.name}</b><small>${g.desc} · ${g.level}${g.ready ? '' : ' · เร็วๆ นี้'}</small></span></a>`
+).join('') : '<div class="muted">ยังไม่มีเกมในวิชานี้</div>';
+</script>
+</body>
+</html>
